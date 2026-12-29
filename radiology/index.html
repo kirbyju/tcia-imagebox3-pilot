@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCIA volume viewer</title>
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="volume.css">
+</head>
+<body>
+  <main>
+    <div class="controls">
+      <fieldset id="render-controls" disabled>
+        <legend>Volume rendering</legend>
+        <label><input id="show-volume" type="checkbox" checked> Show volume in 3D</label>
+        <label for="opacity">Opacity <output id="opacity-value" for="opacity">16%</output></label>
+        <input id="opacity" type="range" min="0" max="100" value="16">
+      </fieldset>
+      <fieldset id="mask-controls" hidden disabled><legend>Segmentation overlays</legend></fieldset>
+      <p id="volume-status" role="status">Starting volume viewer…</p>
+    </div>
+    <section id="views" aria-label="Volume slices and 3D view"></section>
+  </main>
+  <script type="module" src="viewer.js"></script>
+</body>
+</html>

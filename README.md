@@ -2,7 +2,7 @@
 
 [Open the standalone viewer](https://kirbyju.github.io/tcia-imagebox3-pilot/)
 
-The pilot opens the original public TCIA pathology files directly from S3.
+The pilot opens public TCIA pathology slides and radiology volumes directly from S3.
 The CMB-BRCA SVS example opens by default, and each file has a shareable URL
 and a direct S3 download link.
 
@@ -15,8 +15,8 @@ ranges directly from S3.
 ## Browse the public inventory
 
 Choose a dataset folder in the sidebar. Search matches filenames and folder
-names across that S3 prefix, and the format filter can narrow results to SVS,
-NDPI, or TIFF. The current slide stays visible while browsing.
+names across that S3 prefix. The list includes supported pathology and volume
+formats. The current preview stays visible while browsing.
 
 **Get pathology package manifest** exports the complete published file package
 where the bundle inventory can be reconciled with S3. Filters only affect the
@@ -50,11 +50,17 @@ Pages. The tab reloads once on the first NDPI visit to activate it.
 - [UPENN-GBM NDPI example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fupenn-gbm-da-path%2F7316UP-334.ndpi)
 - [CODEX Imaging of HCC tiled BigTIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fcodex-imaging-of-hcc-da-path%2Fspleen%2Freg001_cyc002_ch002_CD56.tiff)
 
-The verified BCBM-RadioGenomics study links to the separate SlicerLive
-MRI-and-mask pilot. Other NIfTI and NRRD files are
-discoverable in the inventory and can be accessed directly from S3. Pairing
-a volume with masks requires a study manifest with verified source files
-and geometry.
+NIfTI (`.nii`, `.nii.gz`) and self-contained NRRD (`.nrrd`, `.nrrd.gz`)
+volumes open in the embedded SlicerLive viewer. It uses WebGPU and can also
+open in a separate tab. The BCBM-RadioGenomics and BraTS-Africa examples reuse
+the published radiology pilot manifests when the exact source or mask is
+selected, and the renderer verifies the grids before applying overlays.
+Other selected volumes open individually. Standalone masks do not get an
+inferred image overlay.
+
+The embedded viewer uses the same pinned SlicerLive source revision as the
+separate TCIA radiology pilot. Run `bash scripts/build_radiology.sh` to
+rebuild its browser bundle after editing `radiology/viewer.ts`.
 
 ## Default dataset
 

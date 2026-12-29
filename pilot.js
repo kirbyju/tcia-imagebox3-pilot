@@ -1,23 +1,14 @@
+import { isPublicKey, previewType } from './file-types.js';
 import { pathologyPackageCsv } from './package-manifest.js';
 
 const tileModule = 'https://cdn.jsdelivr.net/gh/prafulb/WSITileSource@f405f85764236e0211e10f670eb76db7c28df2db/wsiTileSource.js';
 const navigatorAssets = 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/images/';
 const bucket = 'https://s3.us-west-2.amazonaws.com/tcia-public';
 const defaultPrefix = 'data/cmb-brca-da-path/';
-const studyPrefix = 'data/bcbm-radiogenomics-da-rad/BCBM-RadioGenomics-0-0/';
-const studyUrl = 'https://kirbyju.github.io/tcia-nifti-viewer-pilot/?study=BCBM-RadioGenomics-0-0';
-const bratsPrefix = 'data/brats-africa-da-rad1/Glioma/BraTS-SSA-00002-000/';
-const bratsImage = bratsPrefix + 'BraTS-SSA-00002-000-t1c.nii.gz';
-const bratsMask = bratsPrefix + 'BraTS-SSA-00002-000-seg.nii.gz';
-const bratsStudyUrl = 'https://kirbyju.github.io/tcia-nifti-viewer-pilot/?study=BraTS-SSA-00002-000';
-const volumeRoute = key => key === bratsImage || key === bratsMask
-  ? bratsStudyUrl
-  : key.startsWith(studyPrefix) ? studyUrl : null;
 const el = id => document.getElementById(id);
 const collection = el('collection');
 const fileList = el('file-list');
 const search = el('file-search');
-const format = el('format');
 const more = el('more-files');
 const packageButton = el('package-manifest');
 const packageStatus = el('package-status');
@@ -27,6 +18,7 @@ const rowsPerStep = 40;
 let metadata = {};
 let packageSpecs = {};
 let viewer;
+let volumeFrame;
 let pendingPreview;
 let closeSlide;
 let renderVersion = 0;
@@ -61,18 +53,10 @@ function updateLinks(key) {
   el('cmb-credit').hidden = !/^data\/cmb-/.test(prefix);
   el('source-file').href = pathUrl(key);
   el('source-file').hidden = false;
-  const route = volumeRoute(key);
-  if (route) el('volume-link').href = route;
-  el('volume-link').hidden = !route;
 
 }
 
 async function openFile(key, share = false) {
-  if (key === bratsImage) {
-    if (share) location.assign(bratsStudyUrl);
-    else location.replace(bratsStudyUrl);
-    return;
-  }
   selectedKey = key;
   const version = ++renderVersion;
   pendingPreview?.abort();
@@ -80,6 +64,8 @@ async function openFile(key, share = false) {
   pendingPreview = controller;
   viewer?.destroy();
   viewer = undefined;
+  volumeFrame?.remove();
+  volumeFrame = undefined;
   closeSlide?.();
   closeSlide = undefined;
   el('slide-name').textContent = key.split('/').at(-1);
@@ -94,34 +80,50 @@ async function openFile(key, share = false) {
     else link.removeAttribute('aria-current');
   }
   status.hidden = false;
-  const extension = key.split('.').at(-1).toLowerCase();
+  const type = previewType(key);
   const attribution = el('reader-credit');
-  attribution.hidden = !['svs', 'ndpi', 'tiff', 'tif'].includes(extension);
-  if (attribution.hidden) {
-    status.textContent = volumeRoute(key)
-      ? 'Use Open MRI and masks in SlicerLive to view this study.'
-      : 'Preview is available for SVS, NDPI, tiled TIFF, and linked SlicerLive studies. Use Open S3 file to access this object.';
+  const volumeLink = el('volume-link');
+  volumeLink.hidden = type !== 'volume';
+  el('viewer').hidden = type === 'volume';
+  el('viewer-hint').textContent = type === 'volume'
+    ? 'Scroll to change slices. Drag the 3D view to rotate.'
+    : 'Drag to pan. Scroll or use the viewer controls to zoom.';
+  attribution.hidden = !type;
+  if (!type) {
+    status.textContent = 'This file is available to download from S3.';
     return;
   }
   const [name, creditUrl] = {
     svs: ['ImageBox3', 'https://episphere.github.io/imagebox3/'],
     ndpi: ['OpenSlide.js', 'https://github.com/computationalpathologygroup/openslide-js'],
     tiff: ['GeoTIFF.js', 'https://geotiffjs.github.io/geotiff.js/'],
-    tif: ['GeoTIFF.js', 'https://geotiffjs.github.io/geotiff.js/'],
-  }[extension];
+    volume: ['SlicerLive', 'https://github.com/pieper/SlicerLive'],
+  }[type];
   attribution.href = creditUrl;
   attribution.textContent = name;
+  if (type === 'volume') {
+    const url = new URL('./radiology/', location.href);
+    url.searchParams.set('file', key);
+    volumeLink.href = url.href;
+    volumeFrame = document.createElement('iframe');
+    volumeFrame.className = 'volume-viewer';
+    volumeFrame.title = 'Radiology volume viewer';
+    volumeFrame.src = url.href;
+    el('preview').append(volumeFrame);
+    status.hidden = true;
+    return;
+  }
   status.textContent = 'Opening slide from TCIA S3…';
   try {
     const url = pathUrl(key);
     let preview;
-    if (extension === 'svs') {
+    if (type === 'svs') {
       const { createTileSource } = await import(tileModule);
       preview = { source: await createTileSource(url, 4, { tileSize: 256 }) };
     } else {
       const { openNdpi, openTiff } = await import('./pathology-tiles.js');
       if (controller.signal.aborted) return;
-      preview = extension === 'ndpi'
+      preview = type === 'ndpi'
         ? await openNdpi(url, controller.signal) : await openTiff(url, controller.signal);
     }
     if (!preview || version !== renderVersion) {
@@ -152,9 +154,6 @@ async function openFile(key, share = false) {
   }
 }
 
-const formatOf = key => (key.split('.').at(-1).toLowerCase().replace(/^tif$/, 'tiff'));
-const validKey = key => /^data\/[^/]+\/.+/.test(key ?? '') &&
-  key.split('/').every(part => part && part !== '.' && part !== '..' && !/[\\\x00-\x1f]/.test(part));
 const shareUrl = key => {
   const url = new URL(location.href);
   url.searchParams.set('file', key);
@@ -162,7 +161,7 @@ const shareUrl = key => {
 };
 
 function matchesFilters(key, state) {
-  return (!format.value || formatOf(key) === format.value) &&
+  return previewType(key) !== null &&
     key.slice(state.prefix.length).toLowerCase().includes(search.value.trim().toLowerCase());
 }
 
@@ -197,7 +196,7 @@ function renderFiles(state) {
   } else if (state.pending && !state.files.size) {
     message.textContent = 'Loading files…';
   } else if (!filtered.length) {
-    message.textContent = state.done ? 'No matching files.' : 'No matches in the files loaded so far.';
+    message.textContent = state.done ? 'No matching viewable files.' : 'No matching viewable files loaded yet.';
   } else {
     message.textContent = `${Math.min(filtered.length, state.visible).toLocaleString()} of ${filtered.length.toLocaleString()} ${state.done ? 'files' : 'loaded files'}`;
   }
@@ -225,7 +224,7 @@ function loadPage(state) {
       const key = decodeKey(object.querySelector('Key').textContent);
       const size = Number(object.querySelector('Size')?.textContent);
       if (key.endsWith('/') && size === 0 && key.startsWith(state.prefix)) continue;
-      if (!validKey(key) || !key.startsWith(state.prefix) || state.files.has(key) ||
+      if (!isPublicKey(key) || !key.startsWith(state.prefix) || state.files.has(key) ||
           page.has(key) || !Number.isSafeInteger(size) || size < 0) {
         throw new Error('S3 listing returned an unexpected file.');
       }
@@ -249,7 +248,6 @@ function resetCollection() {
   clearTimeout(searchTimer);
   inventory?.controller.abort();
   search.value = '';
-  format.value = '';
   const state = {
     prefix: collection.value, files: new Map(), controller: new AbortController(),
     tokens: new Set(), visible: rowsPerStep, done: false,
@@ -269,7 +267,7 @@ async function searchCollection(state) {
   state.searching = true;
   renderFiles(state);
   try {
-    while (inventory === state && !state.done && (search.value.trim() || format.value)) {
+    while (inventory === state && !state.done && search.value.trim()) {
       await loadPage(state);
     }
   } catch {
@@ -287,7 +285,7 @@ function changeFilters() {
   el('results').scrollTop = 0;
   renderFiles(state);
   clearTimeout(searchTimer);
-  if ((search.value.trim() || format.value) && !state.done) {
+  if (search.value.trim() && !state.done) {
     searchTimer = setTimeout(() => void searchCollection(state), 240);
   }
 }
@@ -320,8 +318,7 @@ async function downloadPackage() {
 
 async function main() {
   const requested = new URLSearchParams(location.search).get('file');
-  const key = validKey(requested) ? requested : defaultKey;
-  if (key === bratsImage) return openFile(key);
+  const key = isPublicKey(requested) ? requested : defaultKey;
   void openFile(key);
   const [mapping, catalog, listing] = await Promise.all([
     fetch('./collections.json').then(response => response.json()).catch(() => ({})),
@@ -341,7 +338,6 @@ async function main() {
 
 collection.addEventListener('change', resetCollection);
 search.addEventListener('input', changeFilters);
-format.addEventListener('change', changeFilters);
 fileList.addEventListener('click', event => {
   const link = event.target.closest('a[data-key]');
   if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -351,12 +347,15 @@ fileList.addEventListener('click', event => {
 more.addEventListener('click', async () => {
   const state = inventory;
   state.visible += rowsPerStep;
-  if (search.value.trim() || format.value) {
+  if (search.value.trim()) {
     void searchCollection(state);
-  } else if (!state.done && state.visible > state.files.size) {
-    try { await loadPage(state); } catch { /* The list displays the retry control. */ }
-  } else if (state.error) {
-    try { await loadPage(state); } catch { /* The list displays the retry control. */ }
+  } else {
+    try {
+      while (inventory === state && !state.done &&
+             (state.error || [...state.files.keys()].filter(key => previewType(key)).length < state.visible)) {
+        await loadPage(state);
+      }
+    } catch { /* The list displays the retry control. */ }
   }
   renderFiles(state);
 });
