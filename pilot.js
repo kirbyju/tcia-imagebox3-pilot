@@ -125,7 +125,10 @@ async function openFile(key, share = false) {
       const { createTileSource } = await import(tileModule);
       preview = { source: await createTileSource(url, 4, { tileSize: 256 }) };
     } else {
-      const { openNdpi, openTiff } = await import('./pathology-tiles.js');
+      // Use the entry script's release version for the lazy reader as well.
+      const readerUrl = new URL('./pathology-tiles.js', import.meta.url);
+      readerUrl.search = new URL(import.meta.url).search;
+      const { openNdpi, openTiff } = await import(readerUrl.href);
       if (controller.signal.aborted) return;
       preview = type === 'ndpi'
         ? await openNdpi(url, controller.signal) : await openTiff(url, controller.signal);
