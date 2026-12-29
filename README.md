@@ -22,8 +22,17 @@ appear under their S3 names. Every selected object has a direct S3 link and
 can generate a one-file TDR manifest when the object size is available.
 The original CMB-BRCA test CSV is kept byte-for-byte.
 
-SVS files open in ImageBox3. The verified BCBM-RadioGenomics study links to
-the separate SlicerLive MRI-and-mask pilot. Other NIfTI and NRRD files are
+SVS files open in ImageBox3. Tiled TIFF and BigTIFF files use GeoTIFF.js
+2.1.3, and Hamamatsu NDPI files use OpenSlide.js 1.0.0-beta.4. Both use
+direct S3 range requests and the same OpenSeadragon controls. NDPI uses a
+service worker scoped to the pilot to enable cross-origin isolation on GitHub
+Pages. The tab reloads once on the first NDPI visit to activate it.
+
+- [UPENN-GBM NDPI example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fupenn-gbm-da-path%2F7316UP-334.ndpi)
+- [CODEX Imaging of HCC tiled BigTIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fcodex-imaging-of-hcc-da-path%2Fspleen%2Freg001_cyc002_ch002_CD56.tiff)
+
+The verified BCBM-RadioGenomics study links to the separate SlicerLive
+MRI-and-mask pilot. Other NIfTI and NRRD files are
 discoverable in the inventory and can be accessed directly from S3. Pairing
 a volume with masks requires a study manifest with verified source files
 and geometry.

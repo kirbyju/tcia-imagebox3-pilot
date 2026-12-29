@@ -20,6 +20,8 @@ const defaultManifest = manifestLink.href;
 let metadata = {};
 let defaultKey;
 let viewer;
+let pendingPreview;
+let closeSlide;
 let renderVersion = 0;
 let inventoryVersion = 0;
 let pageTokens = [null];
@@ -49,6 +51,7 @@ function updateLinks(key, bytes) {
   const info = metadata[prefix];
   const citation = el('citation');
   citation.hidden = !info?.url;
+  el('citation-separator').hidden = !info?.url;
   if (info?.url) {
     citation.href = info.url;
     citation.textContent = info.title;
@@ -87,8 +90,13 @@ async function openFile(key, bytes, share = false) {
   }
   selectedKey = key;
   const version = ++renderVersion;
+  pendingPreview?.abort();
+  const controller = new AbortController();
+  pendingPreview = controller;
   viewer?.destroy();
   viewer = undefined;
+  closeSlide?.();
+  closeSlide = undefined;
   el('slide-name').textContent = key.split('/').at(-1);
   if (share) {
     const url = new URL(location.href);
@@ -97,17 +105,41 @@ async function openFile(key, bytes, share = false) {
   }
   updateLinks(key, bytes);
   status.hidden = false;
-  if (!/\.svs$/i.test(key)) {
+  const extension = key.split('.').at(-1).toLowerCase();
+  const attribution = el('reader-credit');
+  attribution.hidden = !['svs', 'ndpi', 'tiff', 'tif'].includes(extension);
+  if (attribution.hidden) {
     status.textContent = volumeRoute(key)
       ? 'Use Open MRI and masks in SlicerLive to view this study.'
-      : 'Preview is available for SVS slides and the linked SlicerLive study. Use Open S3 file to access this object.';
+      : 'Preview is available for SVS, NDPI, tiled TIFF, and linked SlicerLive studies. Use Open S3 file to access this object.';
     return;
   }
+  const [name, creditUrl] = {
+    svs: ['ImageBox3', 'https://episphere.github.io/imagebox3/'],
+    ndpi: ['OpenSlide.js', 'https://github.com/computationalpathologygroup/openslide-js'],
+    tiff: ['GeoTIFF.js', 'https://geotiffjs.github.io/geotiff.js/'],
+    tif: ['GeoTIFF.js', 'https://geotiffjs.github.io/geotiff.js/'],
+  }[extension];
+  attribution.href = creditUrl;
+  attribution.textContent = name;
   status.textContent = 'Opening slide from TCIA S3…';
   try {
-    const { createTileSource } = await import(tileModule);
-    const tileSources = await createTileSource(pathUrl(key), 4, { tileSize: 256 });
-    if (version !== renderVersion) return;
+    const url = pathUrl(key);
+    let preview;
+    if (extension === 'svs') {
+      const { createTileSource } = await import(tileModule);
+      preview = { source: await createTileSource(url, 4, { tileSize: 256 }) };
+    } else {
+      const { openNdpi, openTiff } = await import('./pathology-tiles.js');
+      if (controller.signal.aborted) return;
+      preview = extension === 'ndpi'
+        ? await openNdpi(url, controller.signal) : await openTiff(url, controller.signal);
+    }
+    if (!preview || version !== renderVersion) {
+      preview?.close?.();
+      return;
+    }
+    closeSlide = preview.close;
     viewer = window.OpenSeadragon({
       id: 'viewer', prefixUrl: navigatorAssets, visibilityRatio: 1,
       minZoomImageRatio: 1, imageLoaderLimit: 5, immediateRender: true,
@@ -116,10 +148,18 @@ async function openFile(key, bytes, share = false) {
     });
     viewer.addOnceHandler('tile-drawn', () => { status.hidden = true; });
     viewer.addHandler('open-failed', () => { status.textContent = 'The viewer could not open this slide.'; });
-    viewer.open(tileSources);
+    viewer.addHandler('tile-load-failed', event => {
+      if (!status.hidden && version === renderVersion) {
+        status.textContent = 'The viewer could not load a slide tile.';
+      }
+      console.error(event.message);
+    });
+    viewer.open(preview.source);
   } catch (error) {
-    if (version === renderVersion) status.textContent = 'The viewer could not open this slide.';
-    console.error(error);
+    if (version === renderVersion) {
+      status.textContent = 'The viewer could not open this slide. ' + error.message;
+      console.error(error);
+    }
   }
 }
 
@@ -143,6 +183,9 @@ async function loadFiles() {
     if (entries.has(selectedKey)) {
       files.value = selectedKey;
       updateLinks(selectedKey, entries.get(selectedKey));
+    } else if (selectedKey && folderOf(selectedKey) === prefix) {
+      files.add(new Option(selectedKey.slice(prefix.length), selectedKey), 1);
+      files.value = selectedKey;
     }
     nextToken = xml.querySelector('NextContinuationToken')?.textContent;
     files.disabled = !entries.size;
@@ -196,7 +239,7 @@ async function main() {
 
 collection.addEventListener('change', () => { pageTokens = [null]; void loadFiles(); });
 files.addEventListener('change', () => {
-  if (files.value) void openFile(files.value, entries.get(files.value), true);
+  if (files.value && files.value !== selectedKey) void openFile(files.value, entries.get(files.value), true);
 });
 el('previous').addEventListener('click', () => { pageTokens.pop(); void loadFiles(); });
 el('next').addEventListener('click', () => { pageTokens.push(nextToken); void loadFiles(); });

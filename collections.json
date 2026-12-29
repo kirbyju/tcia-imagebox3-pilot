@@ -69,5 +69,13 @@
     "title": "BraTS-Africa",
     "url": "https://www.cancerimagingarchive.net/collection/brats-africa/",
     "doi": "10.7937/v8h6-8x67"
+  },
+  "data/codex-imaging-of-hcc-da-path/": {
+    "title": "CODEX Imaging of HCC",
+    "url": "https://www.cancerimagingarchive.net/collection/codex-imaging-of-hcc/"
+  },
+  "data/upenn-gbm-da-path/": {
+    "title": "UPENN-GBM Pathology",
+    "url": "https://www.cancerimagingarchive.net/tcia-downloads/upenn-gbm-da-path-1/"
   }
 }
