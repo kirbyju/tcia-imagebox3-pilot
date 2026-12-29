@@ -15,6 +15,7 @@ const packageStatus = el('package-status');
 const status = el('status');
 const defaultKey = defaultPrefix + 'MSB-00101-03-01.svs';
 const rowsPerStep = 40;
+const folderProbeLimit = 8;
 let metadata = {};
 let packageSpecs = {};
 let viewer;
@@ -45,7 +46,7 @@ function updateLinks(key) {
   const info = metadata[prefix];
   const citation = el('citation');
   citation.hidden = !info?.url;
-  el('citation-separator').hidden = !info?.url;
+  el('citation-separator').hidden = !info?.url || !previewType(key);
   if (info?.url) {
     citation.href = info.url;
     citation.textContent = info.title;
@@ -98,6 +99,7 @@ async function openFile(key, share = false) {
     ndpi: ['OpenSlide.js', 'https://github.com/computationalpathologygroup/openslide-js'],
     tiff: ['GeoTIFF.js', 'https://geotiffjs.github.io/geotiff.js/'],
     volume: ['SlicerLive', 'https://github.com/pieper/SlicerLive'],
+    raster: ['OpenSeadragon', 'https://openseadragon.github.io/'],
   }[type];
   attribution.href = creditUrl;
   attribution.textContent = name;
@@ -113,11 +115,13 @@ async function openFile(key, share = false) {
     status.hidden = true;
     return;
   }
-  status.textContent = 'Opening slide from TCIA S3…';
+  status.textContent = 'Opening image from TCIA S3…';
   try {
     const url = pathUrl(key);
     let preview;
-    if (type === 'svs') {
+    if (type === 'raster') {
+      preview = { source: { type: 'image', url, buildPyramid: false, crossOriginPolicy: 'Anonymous' } };
+    } else if (type === 'svs') {
       const { createTileSource } = await import(tileModule);
       preview = { source: await createTileSource(url, 4, { tileSize: 256 }) };
     } else {
@@ -134,11 +138,12 @@ async function openFile(key, share = false) {
     viewer = window.OpenSeadragon({
       id: 'viewer', prefixUrl: navigatorAssets, visibilityRatio: 1,
       minZoomImageRatio: 1, imageLoaderLimit: 5, immediateRender: true,
+      ...(type === 'raster' ? { maxZoomPixelRatio: 4 } : {}),
       showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });
     viewer.addOnceHandler('tile-drawn', () => { status.hidden = true; });
-    viewer.addHandler('open-failed', () => { status.textContent = 'The viewer could not open this slide.'; });
+    viewer.addHandler('open-failed', () => { status.textContent = 'The viewer could not open this image.'; });
     viewer.addHandler('tile-load-failed', event => {
       if (!status.hidden && version === renderVersion) {
         status.textContent = 'The viewer could not load a slide tile.';
@@ -148,7 +153,7 @@ async function openFile(key, share = false) {
     viewer.open(preview.source);
   } catch (error) {
     if (version === renderVersion) {
-      status.textContent = 'The viewer could not open this slide. ' + error.message;
+      status.textContent = 'The viewer could not open this image. ' + error.message;
       console.error(error);
     }
   }
@@ -165,9 +170,15 @@ function matchesFilters(key, state) {
     key.slice(state.prefix.length).toLowerCase().includes(search.value.trim().toLowerCase());
 }
 
+function browseKeys(state) {
+  const keys = new Set(state.files.keys());
+  if (!state.done) for (const key of state.discovered) keys.add(key);
+  return [...keys];
+}
+
 function renderFiles(state) {
   if (inventory !== state) return;
-  const filtered = [...state.files.keys()].filter(key => matchesFilters(key, state));
+  const filtered = browseKeys(state).filter(key => matchesFilters(key, state));
   const visible = filtered.slice(0, state.visible);
   if (selectedKey && selectedKey.startsWith(state.prefix) &&
       matchesFilters(selectedKey, state) && !visible.includes(selectedKey)) {
@@ -187,12 +198,14 @@ function renderFiles(state) {
   fileList.replaceChildren(...items);
   if (focusedKey) [...fileList.querySelectorAll('a')].find(link => link.dataset.key === focusedKey)?.focus({ preventScroll: true });
   more.hidden = state.done && filtered.length <= state.visible;
-  more.disabled = Boolean(state.pending);
+  more.disabled = Boolean(state.pending || state.discovering);
   const message = el('inventory-status');
   if (state.error) {
     message.textContent = 'Could not load all files. Use Load more files to retry.';
   } else if (state.searching) {
     message.textContent = `Searching the collection… ${filtered.length.toLocaleString()} matches so far`;
+  } else if (state.discovering && !filtered.length) {
+    message.textContent = 'Checking subfolders for viewable files…';
   } else if (state.pending && !state.files.size) {
     message.textContent = 'Loading files…';
   } else if (!filtered.length) {
@@ -244,12 +257,48 @@ function loadPage(state) {
   return state.pending;
 }
 
+async function discoverFiles(state) {
+  if (inventory !== state || state.done || [...state.files.keys()].some(previewType)) return;
+  state.discovering = true;
+  renderFiles(state);
+  const signal = state.controller.signal;
+  const subfolders = async prefix => {
+    const xml = await listS3({ prefix, delimiter: '/', 'max-keys': String(folderProbeLimit) }, signal);
+    return [...xml.querySelectorAll('CommonPrefixes > Prefix')]
+      .map(node => decodeKey(node.textContent))
+      .filter(child => child !== prefix && child.startsWith(prefix));
+  };
+  try {
+    let folders = await subfolders(state.prefix);
+    for (let depth = 0; depth < 2 && folders.length && !state.done; depth++) {
+      const level = folders.slice(0, folderProbeLimit);
+      const probes = await Promise.allSettled(level.map(async prefix => {
+        const xml = await listS3({ prefix, 'max-keys': '1000' }, signal);
+        return [...xml.querySelectorAll('Contents > Key')]
+          .map(node => decodeKey(node.textContent))
+          .filter(key => isPublicKey(key) && key.startsWith(prefix) && previewType(key));
+      }));
+      for (const probe of probes) {
+        if (probe.status === 'fulfilled') for (const key of probe.value) state.discovered.add(key);
+      }
+      if (state.discovered.size || depth === 1) break;
+      const children = await Promise.allSettled(level.map(subfolders));
+      folders = children.flatMap(result => result.status === 'fulfilled' ? result.value : []);
+    }
+  } catch {
+    // The ordinary listing remains available if the shallow search fails.
+  } finally {
+    state.discovering = false;
+    renderFiles(state);
+  }
+}
+
 function resetCollection() {
   clearTimeout(searchTimer);
   inventory?.controller.abort();
   search.value = '';
   const state = {
-    prefix: collection.value, files: new Map(), controller: new AbortController(),
+    prefix: collection.value, files: new Map(), discovered: new Set(), controller: new AbortController(),
     tokens: new Set(), visible: rowsPerStep, done: false,
   };
   inventory = state;
@@ -259,7 +308,7 @@ function resetCollection() {
   packageStatus.textContent = spec ? `${spec.fileCount.toLocaleString()} files in the verified package` : '';
   const first = loadPage(state);
   renderFiles(state);
-  void first.catch(() => {});
+  void first.then(() => discoverFiles(state)).catch(() => {});
 }
 
 async function searchCollection(state) {
@@ -352,7 +401,7 @@ more.addEventListener('click', async () => {
   } else {
     try {
       while (inventory === state && !state.done &&
-             (state.error || [...state.files.keys()].filter(key => previewType(key)).length < state.visible)) {
+             (state.error || browseKeys(state).filter(key => previewType(key)).length < state.visible)) {
         await loadPage(state);
       }
     } catch { /* The list displays the retry control. */ }

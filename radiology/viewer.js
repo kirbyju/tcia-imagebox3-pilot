@@ -1,16 +1,17 @@
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/tcia-public-file-types.js
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/tcia-public-file-types.js
 function previewType(key) {
-  if (/\.mhd$/i.test(key) || /\.(nii|nrrd)(\.gz)?$/i.test(key)) return "volume";
+  if (/\.mh[ad]$/i.test(key) || /\.(nii|nrrd)(\.gz)?$/i.test(key)) return "volume";
   if (/\.svs$/i.test(key)) return "svs";
   if (/\.ndpi$/i.test(key)) return "ndpi";
   if (/\.tiff?$/i.test(key)) return "tiff";
+  if (/\.(jpe?g|bmp)$/i.test(key)) return "raster";
   return null;
 }
 function isPublicKey(key) {
   return /^data\/[^/]+\/.+/.test(key ?? "") && key.split("/").every((part) => part && part !== "." && part !== ".." && !/[\\\x00-\x1f]/.test(part));
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/tcia-public-metaimage.js
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/tcia-public-metaimage.js
 var scalarTypes = {
   MET_CHAR: [Int8Array, "getInt8", "|i1"],
   MET_UCHAR: [Uint8Array, "getUint8", "|u1"],
@@ -34,7 +35,7 @@ function boolean(value, field) {
   if (normalized === "false" || normalized === void 0) return false;
   throw new Error("Invalid MetaImage " + field + ".");
 }
-function parseMetaImageHeader(text) {
+function parseMetaImageHeader(text, inline = false) {
   const fields = /* @__PURE__ */ new Map();
   for (const line of text.split(/\r?\n/)) {
     const entry = /^\s*([a-z][a-z\d]*)\s*=\s*(.*?)\s*$/i.exec(line);
@@ -46,7 +47,10 @@ function parseMetaImageHeader(text) {
     throw new Error("MetaImage preview requires a 3D scalar binary image.");
   }
   const file = get("ElementDataFile")?.replace(/^"(.*)"$/, "$1");
-  if (!file || !/^([^/\\\x00-\x1f]+)\.(zraw|raw)$/i.test(file)) {
+  if (inline && file?.toLowerCase() !== "local") {
+    throw new Error("MHA preview requires embedded MetaImage data.");
+  }
+  if (!inline && (!file || !/^([^/\\\x00-\x1f]+)\.(zraw|raw)$/i.test(file))) {
     throw new Error("MetaImage requires a .zraw or .raw companion in the same folder.");
   }
   const type = scalarTypes[get("ElementType")];
@@ -128,8 +132,16 @@ async function readDetachedMetaImage(text, headerUrl) {
   if (!response.ok) throw new Error(header.file + " returned HTTP " + response.status + ".");
   return decodeMetaImage(header, new Uint8Array(await response.arrayBuffer()));
 }
+async function readInlineMetaImage(input) {
+  const head = new TextDecoder("latin1").decode(input.subarray(0, 64 * 1024));
+  const line = /^[ \t]*ElementDataFile[ \t]*=[ \t]*LOCAL[ \t]*\r?\n/im.exec(head);
+  if (!line) throw new Error("MHA file has no embedded MetaImage data.");
+  const dataOffset = line.index + line[0].length;
+  const header = parseMetaImageHeader(head.slice(0, dataOffset), true);
+  return decodeMetaImage(header, input.subarray(dataOffset));
+}
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/device.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/device.ts
 async function initDevice() {
   const gpu = navigator.gpu;
   if (!gpu) throw new Error("WebGPU not available (need Chrome/Edge/Safari or Deno --unstable-webgpu)");
@@ -149,7 +161,7 @@ async function initDevice() {
   return { adapter, device, features: new Set(want) };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/mat4.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/mat4.ts
 function identity() {
   const m = new Float32Array(16);
   m[0] = m[5] = m[10] = m[15] = 1;
@@ -316,7 +328,7 @@ function spacingFromIjkToRAS(ijkToRAS) {
   return [col(0), col(1), col(2)];
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/scene-renderer.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/scene-renderer.ts
 var DEFAULT_FORMAT = "rgba8unorm-srgb";
 var SCENE_FLOATS = 16;
 var CLIP_FLOATS = 36;
@@ -1475,7 +1487,7 @@ ${pickDispatch}
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/slice-renderer.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/slice-renderer.ts
 var DEFAULT_FORMAT2 = "rgba8unorm-srgb";
 var SHADER = (
   /* wgsl */
@@ -2293,7 +2305,7 @@ struct VO { @builtin(position) pos: vec4<f32>, @location(0) uv: vec2<f32> };
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/slice-interactor.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/slice-interactor.ts
 var NORMAL = {
   axial: { axis: 2, sign: 1 },
   // sliceToRAS col2 = +S
@@ -2319,7 +2331,7 @@ function sliceSpacingFor(orient, ijkToRAS) {
   return Math.hypot(ijkToRAS[a], ijkToRAS[4 + a], ijkToRAS[8 + a]);
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/slice-logic.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/slice-logic.ts
 var IN_PLANE = {
   axial: [0, 1],
   // R (horizontal), A (vertical)
@@ -2357,7 +2369,7 @@ function reformatSliceToRAS(orient, center) {
   }
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/link.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/link.ts
 var axis = (m, i) => {
   const v = [m[i], m[4 + i], m[8 + i]];
   const L = Math.hypot(v[0], v[1], v[2]) || 1;
@@ -2385,7 +2397,7 @@ function broadcastSlice(source, others, flags) {
   return out;
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/markups/placer.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/markups/placer.ts
 var POINTS_NEEDED = {
   fiducial: 1,
   line: 2,
@@ -2446,7 +2458,7 @@ var MRML_CLASS = {
   roi: "vtkMRMLMarkupsROINode"
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/markups/measurements.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/markups/measurements.ts
 var sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 var norm = (a) => Math.hypot(a[0], a[1], a[2]);
@@ -2501,7 +2513,7 @@ function measurementsFor(type, controlPoints, roiSize) {
   }
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/markups/curve.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/markups/curve.ts
 var POINTS_PER_SEGMENT = 10;
 function fitOpen(x, y) {
   const size = x.length;
@@ -2639,7 +2651,7 @@ function interpolateCurve(controlPoints, closed, pointsPerSegment = POINTS_PER_S
   return out;
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/vtk-camera.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/vtk-camera.ts
 var sub2 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 var add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 var scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
@@ -2794,7 +2806,7 @@ var VtkCamera = class _VtkCamera {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/slice-plane-field.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/slice-plane-field.ts
 var SlicePlaneField = class {
   kind = "slice";
   bindingCount = 1;
@@ -2914,7 +2926,7 @@ fn sample_field_slice${s}(wp : vec3<f32>, rd : vec3<f32>) -> vec4<f32> {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/budget-controller.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/budget-controller.ts
 var BudgetController = class {
   budgetPx;
   /** Mutable so a demo can expose it: a viewer who would rather have detail than frame rate raises
@@ -2944,7 +2956,7 @@ var BudgetController = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/accum-loop.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/accum-loop.ts
 function mountAdaptiveLoop(opts) {
   const target = opts.target ?? 32;
   const idleGap = opts.idleGapMs ?? 120;
@@ -3075,7 +3087,7 @@ function mountAdaptive3d(opts) {
   return { draw, budget, renderSettled, renderMoving, loop };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/slice-scheduler.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/slice-scheduler.ts
 function mountSliceScheduler(opts) {
   const idleGap = opts.idleGapMs ?? 120;
   const now = opts.now ?? (() => performance.now());
@@ -3153,7 +3165,7 @@ function mountSliceScheduler(opts) {
   };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/rate-limiter.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/rate-limiter.ts
 var Coalescer = class {
   /**
    * @param intervalMs minimum wall time between wire flushes (e.g. 33 = ~30Hz).
@@ -3210,7 +3222,7 @@ var Coalescer = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/livesync.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/livesync.ts
 function opKey(op) {
   if (op.op === "cmd") return `${op.id}:${op.cmd}:${op.args?.index ?? ""}`;
   if (op.op === "patch") return `${op.id}:${op.path}`;
@@ -3396,7 +3408,7 @@ var LiveSync = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/transport.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/transport.ts
 var WsTransport = class {
   constructor(url) {
     this.url = url;
@@ -3444,7 +3456,7 @@ var WsTransport = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/vtk-interactor.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/vtk-interactor.ts
 var MOTION_FACTOR = 10;
 var MOUSE_WHEEL_MOTION_FACTOR = 1;
 function actionForButton(button, m = {}) {
@@ -3553,7 +3565,7 @@ var CameraInteractor = class _CameraInteractor {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/slice-control.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/slice-control.ts
 function attachSliceControls(canvas, cfg) {
   const SCROLL_PX = cfg.scrollPx ?? 7;
   const h = cfg.hooks ?? {};
@@ -3718,7 +3730,7 @@ function attachSliceControls(canvas, cfg) {
   };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/view-grid.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/view-grid.ts
 function attachDoubleClick(canvas, onDbl) {
   let last = 0, lx = 0, ly = 0;
   canvas.addEventListener("pointerdown", (e) => {
@@ -3733,7 +3745,7 @@ function attachDoubleClick(canvas, onDbl) {
   });
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/slice-controller.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/slice-controller.ts
 var ORIENT_LABEL = { axial: "Axial", coronal: "Coronal", sagittal: "Sagittal" };
 function mountSliceController(host, cellName, a) {
   const bar = document.createElement("div");
@@ -3805,7 +3817,7 @@ function mountSliceController(host, cellName, a) {
   } };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/liveops.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/liveops.ts
 function pointerKeys(path) {
   return path.replace(/^#/, "").split("/").filter((k) => k.length > 0);
 }
@@ -3891,7 +3903,7 @@ function applyOp(nodes, op) {
   }
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/moduleserver/view-cmds.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/moduleserver/view-cmds.ts
 registerCmd("setCursor", (node, args) => {
   node.cursorRAS = Array.isArray(args.ras) ? [...args.ras] : null;
   node.cursorView = args.view ?? null;
@@ -3930,7 +3942,7 @@ registerCmd("markCenter", (node, args) => {
   return true;
 });
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/fields.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/fields.ts
 function transformedAABB(m, lo, hi) {
   const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < 8; i++) {
@@ -4284,7 +4296,7 @@ fn sample_field_rgba${s}(wp : vec3<f32>, rd : vec3<f32>) -> vec4<f32> {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/fiducial-field.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/fiducial-field.ts
 var MAX = 64;
 var FiducialField = class {
   kind = "fid";
@@ -4496,7 +4508,7 @@ fn sample_field_fid${s}(wp : vec3<f32>, rd : vec3<f32>) -> vec4<f32> {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/capsule-field.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/capsule-field.ts
 var MAX2 = 256;
 var CapsuleField = class {
   kind = "cap";
@@ -4673,7 +4685,7 @@ fn sample_field_cap${s}(wp : vec3<f32>, rd : vec3<f32>) -> vec4<f32> {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/roi-box-field.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/roi-box-field.ts
 var RoiBoxField = class {
   kind = "roi";
   bindingCount = 0;
@@ -4787,7 +4799,7 @@ fn sample_field_roi${s}(wp : vec3<f32>, rd : vec3<f32>) -> vec4<f32> {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/bake.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/bake.ts
 var INIT_WGSL = (
   /* wgsl */
   `
@@ -4945,7 +4957,7 @@ var ColorizeBaker = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/zarr.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/zarr.ts
 var ZDT = {
   "<f4": Float32Array,
   "<f8": Float64Array,
@@ -5033,7 +5045,7 @@ async function fetchZarrVolumeNative(blobBase, z, onBytes, concurrency = 12) {
   return { data: out, dtype: z.dtype, dims: [nx, ny, nz], range: [lo, hi] };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/transforms.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/transforms.ts
 var IDENTITY4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 function rowMul(a, b) {
   const out = new Array(16).fill(0);
@@ -5059,7 +5071,7 @@ function worldForNode(node, nodes) {
   return worldMatrix(parentTransformId(node), nodes);
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/scene-volume.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/scene-volume.ts
 function interpTF(tf, s, comps) {
   if (!tf.length) return new Array(comps).fill(0);
   if (s <= tf[0][0]) return tf[0].slice(1, 1 + comps);
@@ -5088,7 +5100,7 @@ function lutFromTransferFunctions(colorTF, opacityTF, clim) {
   return lut;
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/livescene.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/livescene.ts
 var LiveScene = class {
   // LiveScene is the pure data model — no wire. A LiveSync (render/livesync.ts) owns the transport,
   // reconnect, coalescing, and echo suppression; it drives this model via receiveEvent()/applyRemote()
@@ -6084,7 +6096,7 @@ var ModuleRegistryDisplayableManager = class {
   }
 };
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/moduleserver/live-views.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/moduleserver/live-views.ts
 var SLAB_MM = 1.5;
 var CELL_COLORS = { Red: "#f05a5a", Yellow: "#f0d24a", Green: "#5ad07a" };
 function mountLiveViews(gpu, root, cfg) {
@@ -7471,14 +7483,14 @@ function mountLiveViews(gpu, root, cfg) {
   };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/app-shell.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/app-shell.ts
 function fourUpCells(rect) {
   const gap = 2, w = (rect.width - gap) / 2, h = (rect.height - gap) / 2;
   const cell = (name, kind, col, row) => ({ id: name, kind, name, view: { x: rect.left + col * (w + gap), y: rect.top + row * (h + gap), w, h } });
   return [cell("Red", "slice", 0, 0), cell("1", "3d", 1, 0), cell("Yellow", "slice", 0, 1), cell("Green", "slice", 1, 1)];
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/bytes.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/bytes.ts
 async function deflateBytes(raw) {
   const cs = new CompressionStream("deflate");
   return new Uint8Array(
@@ -7498,7 +7510,7 @@ async function sha256Name(bytes) {
   return "sha256-" + await sha256Bytes(bytes);
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/window-level.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/window-level.ts
 var isIntType = (a) => !(a instanceof Float32Array || a instanceof Float64Array);
 function histogramPercentiles(data, loP = 1e-3, hiP = 0.999) {
   const n = data.length;
@@ -7533,7 +7545,7 @@ function histogramPercentiles(data, loP = 1e-3, hiP = 0.999) {
   return [at(loP), at(hiP)];
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/ingest.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/ingest.ts
 var CHUNK_MAX = [64, 128, 128];
 async function volumeToZarr(data, dims, dtype) {
   const [nx, ny, nz] = dims;
@@ -7669,7 +7681,7 @@ async function loadVolumeIntoScene(live, store, vol, opts = {}) {
   return { imageId: built.imageId, displayId: built.displayId, nodes: built.nodes };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/readers/nifti.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/readers/nifti.ts
 var DT = {
   2: { ctor: Uint8Array, bytes: 1, zarr: "|u1" },
   4: { ctor: Int16Array, bytes: 2, zarr: "<i2" },
@@ -7787,7 +7799,7 @@ async function parseNifti(input, name) {
   return { dims: [nx, ny, nz], ijkToRAS: M, data, dtype: dt.zarr, name, meta };
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/nrrd.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/nrrd.ts
 var TYPE_BYTES = {
   "signed char": 1,
   "int8": 1,
@@ -7896,7 +7908,7 @@ function parseVectors(s) {
   return out;
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/logic/readers/registry.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/logic/readers/registry.ts
 function sniff(bytes, fileName = "") {
   const lower = fileName.toLowerCase();
   if (bytes.length >= 4 && String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) === "NRRD") return "nrrd";
@@ -7930,7 +7942,7 @@ function zarrDtype(a) {
   return "<f4";
 }
 
-// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.14mZavfvEc/render/demos/tcia-public-volume-viewer.ts
+// ../../../var/folders/19/4p5m1b9j5k9f7qybvc64fbb454krph/T/tmp.kybDx5XIfL/render/demos/tcia-public-volume-viewer.ts
 var bucket = "https://s3.us-west-2.amazonaws.com/tcia-public/";
 var relatedStudies = /* @__PURE__ */ new Map([
   ["data/bcbm-radiogenomics-da-rad/BCBM-RadioGenomics-0-0/", "BCBM-RadioGenomics-0-0"],
@@ -7944,7 +7956,7 @@ var status = (message) => {
 async function getStudy() {
   const key = new URLSearchParams(location.search).get("file");
   if (!key || !isPublicKey(key) || previewType(key) !== "volume") {
-    throw new Error("Select a public NIfTI, NRRD, or MHD file to view.");
+    throw new Error("Select a public NIfTI, NRRD, MHD, or MHA file to view.");
   }
   const url = bucket + key.split("/").map(encodeURIComponent).join("/");
   const single = { studyId: "", image: { name: key.split("/").at(-1), url }, masks: [] };
@@ -7971,7 +7983,9 @@ async function getVolume(file) {
   if (/\.mhd$/i.test(file.name)) {
     return readDetachedMetaImage(await response.text(), url);
   }
-  return readVolume(new Uint8Array(await response.arrayBuffer()), file.name);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (/\.mha$/i.test(file.name)) return readInlineMetaImage(bytes);
+  return readVolume(bytes, file.name);
 }
 async function main() {
   if (!navigator.gpu) throw new Error("This preview requires a browser with WebGPU enabled.");

@@ -24,7 +24,7 @@ function boolean(value, field) {
   throw new Error('Invalid MetaImage ' + field + '.');
 }
 
-export function parseMetaImageHeader(text) {
+export function parseMetaImageHeader(text, inline = false) {
   const fields = new Map();
   for (const line of text.split(/\r?\n/)) {
     const entry = /^\s*([a-z][a-z\d]*)\s*=\s*(.*?)\s*$/i.exec(line);
@@ -37,7 +37,10 @@ export function parseMetaImageHeader(text) {
     throw new Error('MetaImage preview requires a 3D scalar binary image.');
   }
   const file = get('ElementDataFile')?.replace(/^"(.*)"$/, '$1');
-  if (!file || !/^([^/\\\x00-\x1f]+)\.(zraw|raw)$/i.test(file)) {
+  if (inline && file?.toLowerCase() !== 'local') {
+    throw new Error('MHA preview requires embedded MetaImage data.');
+  }
+  if (!inline && (!file || !/^([^/\\\x00-\x1f]+)\.(zraw|raw)$/i.test(file))) {
     throw new Error('MetaImage requires a .zraw or .raw companion in the same folder.');
   }
   const type = scalarTypes[get('ElementType')];
@@ -129,4 +132,14 @@ export async function readDetachedMetaImage(text, headerUrl) {
   const response = await fetch(sibling, { redirect: 'error' });
   if (!response.ok) throw new Error(header.file + ' returned HTTP ' + response.status + '.');
   return decodeMetaImage(header, new Uint8Array(await response.arrayBuffer()));
+}
+
+export async function readInlineMetaImage(input) {
+  // The LOCAL line ends the textual header. Latin-1 preserves the byte offsets.
+  const head = new TextDecoder('latin1').decode(input.subarray(0, 64 * 1024));
+  const line = /^[ \t]*ElementDataFile[ \t]*=[ \t]*LOCAL[ \t]*\r?\n/im.exec(head);
+  if (!line) throw new Error('MHA file has no embedded MetaImage data.');
+  const dataOffset = line.index + line[0].length;
+  const header = parseMetaImageHeader(head.slice(0, dataOffset), true);
+  return decodeMetaImage(header, input.subarray(dataOffset));
 }
