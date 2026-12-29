@@ -12,7 +12,23 @@ WSITileSource revision pinned in [pilot.js](pilot.js) and OpenSeadragon
 4.1.1. GitHub Pages serves the static files. The browser requests slide
 ranges directly from S3.
 
-## Dataset
+## Browse the public inventory
+
+Choose a dataset folder and a file. The browser queries the live
+`tcia-public/data/` listing in pages of 200 objects. Collection names and
+TCIA access links come from the TCIA query skill's public AWS mapping and the
+December 10 inventory summary for matching package IDs. Unmapped folders
+appear under their S3 names. Every selected object has a direct S3 link and
+can generate a one-file TDR manifest when the object size is available.
+The original CMB-BRCA test CSV is kept byte-for-byte.
+
+SVS files open in ImageBox3. The verified BCBM-RadioGenomics study links to
+the separate SlicerLive MRI-and-mask pilot. Other NIfTI and NRRD files are
+discoverable in the inventory and can be accessed directly from S3. Pairing
+a volume with masks requires a study manifest with verified source files
+and geometry.
+
+## Default dataset
 
 Cancer Moonshot Biobank. (2024). Cancer Moonshot Biobank – Invasive Breast
 Carcinoma Cancer Collection (CMB-BRCA) (Version 6). The Cancer Imaging

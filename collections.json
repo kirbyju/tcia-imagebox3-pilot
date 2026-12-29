@@ -1,0 +1,68 @@
+{
+  "data/aml-cytomorphology_lmu-da-path/": {
+    "title": "AML-Cytomorphology_LMU",
+    "downloadId": 41487,
+    "url": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/",
+    "doi": "10.7937/tcia.2019.36f5o9ld"
+  },
+  "data/aml-cytomorphology_mll_helmholtz-da-path/": {
+    "title": "AML-Cytomorphology_MLL_Helmholtz",
+    "downloadId": 41371,
+    "url": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/",
+    "doi": "10.7937/6PPE-4020"
+  },
+  "data/aurora-metastatic-breast-multiomics-da-path/": {
+    "title": "AURORA-Metastatic-Breast-Multiomics",
+    "downloadId": 52487,
+    "url": "https://www.cancerimagingarchive.net/collection/aurora-metastatic-breast-multiomics/",
+    "doi": "10.7937/5qab-rb15"
+  },
+  "data/bcbm-radiogenomics-da-rad/": {
+    "title": "BCBM-RadioGenomics",
+    "downloadId": 50097,
+    "url": "https://www.cancerimagingarchive.net/collection/bcbm-radiogenomics/",
+    "doi": "10.7937/rrse-w278"
+  },
+  "data/cmb-aml-da-path/": {
+    "title": "CMB-AML",
+    "downloadId": 41647,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-aml/",
+    "doi": "10.7937/PCTE-6M66"
+  },
+  "data/cmb-brca-da-path/": {
+    "title": "CMB-BRCA",
+    "downloadId": 49489,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-brca/",
+    "doi": "10.7937/dx22-8j71"
+  },
+  "data/cmb-crc-da-path/": {
+    "title": "CMB-CRC",
+    "downloadId": 41657,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-crc/",
+    "doi": "10.7937/DJG7-GZ87"
+  },
+  "data/cmb-gec-da-path/": {
+    "title": "CMB-GEC",
+    "downloadId": 41679,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-gec/",
+    "doi": "10.7937/E7KH-R486"
+  },
+  "data/cmb-lca-da-path/": {
+    "title": "CMB-LCA",
+    "downloadId": 41689,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-lca/",
+    "doi": "10.7937/3CX3-S132"
+  },
+  "data/cmb-mel-da-path/": {
+    "title": "CMB-MEL",
+    "downloadId": 41711,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-mel/",
+    "doi": "10.7937/GWSP-WH72"
+  },
+  "data/cmb-mml-da-path/": {
+    "title": "CMB-MML",
+    "downloadId": 41733,
+    "url": "https://www.cancerimagingarchive.net/collection/cmb-mml/",
+    "doi": "10.7937/SZKB-SW39"
+  }
+}
