@@ -1,5 +1,5 @@
 export function previewType(key) {
-  if (/\.(nii|nrrd)(\.gz)?$/i.test(key)) return 'volume';
+  if (/\.mhd$/i.test(key) || /\.(nii|nrrd)(\.gz)?$/i.test(key)) return 'volume';
   if (/\.svs$/i.test(key)) return 'svs';
   if (/\.ndpi$/i.test(key)) return 'ndpi';
   if (/\.tiff?$/i.test(key)) return 'tiff';

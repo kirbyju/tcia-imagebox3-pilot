@@ -51,12 +51,16 @@ Pages. The tab reloads once on the first NDPI visit to activate it.
 - [CODEX Imaging of HCC tiled BigTIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fcodex-imaging-of-hcc-da-path%2Fspleen%2Freg001_cyc002_ch002_CD56.tiff)
 
 NIfTI (`.nii`, `.nii.gz`) and self-contained NRRD (`.nrrd`, `.nrrd.gz`)
-volumes open in the embedded SlicerLive viewer. It uses WebGPU and can also
+volumes open in the embedded SlicerLive viewer. For detached MetaImage pairs,
+select the `.mhd` header. The viewer reads the binary `.zraw` or `.raw` companion
+named in the header from the same S3 folder. It uses WebGPU and can also
 open in a separate tab. The BCBM-RadioGenomics and BraTS-Africa examples reuse
 the published radiology pilot manifests when the exact source or mask is
 selected, and the renderer verifies the grids before applying overlays.
 Other selected volumes open individually. Standalone masks do not get an
 inferred image overlay.
+
+- [PROSTATEx Ktrans MetaImage example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fprostatex-da-other%2FPROSTATEx2-KtransTest%2FProstateX-0204%2FProstateX-0204-Ktrans.mhd)
 
 The embedded viewer uses the same pinned SlicerLive source revision as the
 separate TCIA radiology pilot. Run `bash scripts/build_radiology.sh` to

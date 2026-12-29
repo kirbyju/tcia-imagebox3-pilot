@@ -77,5 +77,10 @@
   "data/upenn-gbm-da-path/": {
     "title": "UPENN-GBM Pathology",
     "url": "https://www.cancerimagingarchive.net/tcia-downloads/upenn-gbm-da-path-1/"
+  },
+  "data/prostatex-da-other/": {
+    "title": "PROSTATEx Ktrans and supporting files",
+    "url": "https://www.cancerimagingarchive.net/collection/ProstateX/",
+    "doi": "10.7937/K9TCIA.2017.MURS5CL"
   }
 }

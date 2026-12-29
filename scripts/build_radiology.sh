@@ -8,6 +8,7 @@ curl --fail --silent --show-error --location "https://codeload.github.com/pieper
   tar -xz --strip-components=1 -C "$source_dir"
 cp radiology/viewer.ts "$source_dir/render/demos/tcia-public-volume-viewer.ts"
 cp file-types.js "$source_dir/render/demos/tcia-public-file-types.js"
+cp radiology/metaimage.js "$source_dir/render/demos/tcia-public-metaimage.js"
 cp "$source_dir/render/demos/theme.css" radiology/viewer.css
 cp "$source_dir/LICENSE" radiology/LICENSE
 npx --yes esbuild@0.25.11 "$source_dir/render/demos/tcia-public-volume-viewer.ts" \

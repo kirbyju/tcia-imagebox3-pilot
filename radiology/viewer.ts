@@ -1,4 +1,5 @@
 import { isPublicKey, previewType } from "./tcia-public-file-types.js";
+import { readDetachedMetaImage } from "./tcia-public-metaimage.js";
 import { initDevice } from "../device.ts";
 import { mountLiveViews } from "../moduleserver/live-views.ts";
 import { fourUpCells } from "./app-shell.ts";
@@ -23,7 +24,7 @@ const status = (message: string) => { el("volume-status").textContent = message;
 async function getStudy(): Promise<Study> {
   const key = new URLSearchParams(location.search).get("file");
   if (!key || !isPublicKey(key) || previewType(key) !== "volume") {
-    throw new Error("Select a public NIfTI or NRRD file to view.");
+    throw new Error("Select a public NIfTI, NRRD, or MHD file to view.");
   }
   const url = bucket + key.split("/").map(encodeURIComponent).join("/");
   const single = { studyId: "", image: { name: key.split("/").at(-1)!, url }, masks: [] };
@@ -51,6 +52,9 @@ async function getVolume(file: FileLocation) {
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(file.name + " returned HTTP " + response.status);
+  if (/\.mhd$/i.test(file.name)) {
+    return readDetachedMetaImage(await response.text(), url);
+  }
   return readVolume(new Uint8Array(await response.arrayBuffer()), file.name);
 }
 
