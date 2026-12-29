@@ -1,0 +1,193 @@
+{
+  "bundleFingerprint": "ca1034fa1696b8ce2d2338a44cbc1b7ad21fcf8ce0385cb6ea3ef864d6a1d37b",
+  "bundleGeneratedAt": "2026-10-21T21:47:51.713407+00:00",
+  "packages": {
+    "data/aml-cytomorphology_lmu-da-path/": {
+      "shortTitle": "AML-Cytomorphology_LMU",
+      "downloadId": "41487",
+      "doi": "10.7937/tcia.2019.36f5o9ld",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/",
+      "licenseName": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "fileCount": 18365,
+      "pathDigest": "77f94473173e7c01d31e8afbed3bc6aa9ae5c47f716716b0bac778e6c2522397",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    },
+    "data/aml-cytomorphology_mll_helmholtz-da-path/": {
+      "shortTitle": "AML-Cytomorphology_MLL_Helmholtz",
+      "downloadId": "41371",
+      "doi": "10.7937/6PPE-4020",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 81214,
+      "pathDigest": "e196eea1210f4b4347a510f697853259567d1fc202e9c90159637c861de992f6",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    },
+    "data/aurora-metastatic-breast-multiomics-da-path/": {
+      "shortTitle": "AURORA-Metastatic-Breast-Multiomics",
+      "downloadId": "52487",
+      "doi": "10.7937/5qab-rb15",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/aurora-metastatic-breast-multiomics/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 289,
+      "pathDigest": "024d4258cbcaef25e60a567eef0d9eb2ae1be7b722916cffceaf6419fc563268",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    },
+    "data/cmb-aml-da-path/": {
+      "shortTitle": "CMB-AML",
+      "downloadId": "41647",
+      "doi": "10.7937/PCTE-6M66",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-aml/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 62,
+      "pathDigest": "3d8bdc3a1624eb642ebbe7fc79db7651b7fca81d8b9d048d5b15f94af7347d7e",
+      "knownSizes": [],
+      "s3OnlyPaths": [
+        "MSB-03755-05-02.svs",
+        "MSB-03755-06-07.svs",
+        "MSB-03755-06-08.svs",
+        "MSB-07195-01-04.svs",
+        "MSB-07195-01-05.svs"
+      ]
+    },
+    "data/cmb-brca-da-path/": {
+      "shortTitle": "CMB-BRCA",
+      "downloadId": "49489",
+      "doi": "10.7937/dx22-8j71",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-brca/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 125,
+      "pathDigest": "4c0e0be6ce39f5973f4521f8021a84758275b8b946f784897ab93a0ad9a94cf9",
+      "knownSizes": [],
+      "s3OnlyPaths": [
+        "MSB-00552-03-07.svs",
+        "MSB-00552-03-12.svs",
+        "MSB-00552-04-07.svs",
+        "MSB-00552-04-12.svs",
+        "MSB-00560-03-20.svs",
+        "MSB-01896-08-02.svs",
+        "MSB-01896-09-02.svs",
+        "MSB-01896-10-02.svs",
+        "MSB-03204-03-20.svs",
+        "MSB-06045-04-02.svs",
+        "MSB-07261-03-01.svs"
+      ]
+    },
+    "data/cmb-crc-da-path/": {
+      "shortTitle": "CMB-CRC",
+      "downloadId": "41657",
+      "doi": "10.7937/DJG7-GZ87",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-crc/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 204,
+      "pathDigest": "31b105b0f7e6981a5a8341aabf6d8156ff205818aca8d1b3a5af082a321e694f",
+      "knownSizes": [],
+      "s3OnlyPaths": [
+        "MSB-00803-01-01.svs",
+        "MSB-08642-05-02.svs"
+      ]
+    },
+    "data/cmb-gec-da-path/": {
+      "shortTitle": "CMB-GEC",
+      "downloadId": "41679",
+      "doi": "10.7937/E7KH-R486",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-gec/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 32,
+      "pathDigest": "16552326359575304cddb2aabb262e5dc88fa56a7260f10bd8ed41b213884d13",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    },
+    "data/cmb-lca-da-path/": {
+      "shortTitle": "CMB-LCA",
+      "downloadId": "41689",
+      "doi": "10.7937/3CX3-S132",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-lca/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 299,
+      "pathDigest": "d6af662f4105adfa1f42dd629e9e04be57e9884f1dbec7954c143b32ae3292fe",
+      "knownSizes": [],
+      "s3OnlyPaths": [
+        "MSB-00799-03-01.svs",
+        "MSB-01469-04-08.svs",
+        "MSB-01469-04-13.svs",
+        "MSB-01469-04-18.svs",
+        "MSB-01469-04-23.svs",
+        "MSB-02018-06-02.svs",
+        "MSB-02936-03-05.svs",
+        "MSB-05365-08-05.svs",
+        "MSB-05365-08-10.svs",
+        "MSB-05365-08-11.svs",
+        "MSB-05429-03-02.svs",
+        "MSB-08508-03-02.svs",
+        "MSB-09505-08-03.svs",
+        "MSB-09505-08-04.svs",
+        "MSB-09505-09-05.svs",
+        "MSB-09505-09-06.svs",
+        "MSB-09710-06-02.svs"
+      ]
+    },
+    "data/cmb-mel-da-path/": {
+      "shortTitle": "CMB-MEL",
+      "downloadId": "41711",
+      "doi": "10.7937/GWSP-WH72",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-mel/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 128,
+      "pathDigest": "154382409cf5b831eb152420d35374501ed9bd9f393cbcb01944e4202bc2a8ea",
+      "knownSizes": [],
+      "s3OnlyPaths": [
+        "MSB-00045-14-02.svs",
+        "MSB-01936-08-02.svs",
+        "MSB-01936-08-04.svs",
+        "MSB-02131-01-02.svs",
+        "MSB-03408-03-02.svs",
+        "MSB-03408-06-05.svs",
+        "MSB-03408-06-06.svs",
+        "MSB-03681-07-02.svs",
+        "MSB-03681-08-02.svs",
+        "MSB-05092-03-02.svs",
+        "MSB-06256-12-03.svs",
+        "MSB-06256-12-04.svs",
+        "MSB-07441-05-03.svs",
+        "MSB-07441-09-03.svs",
+        "MSB-07441-09-04.svs"
+      ]
+    },
+    "data/codex-imaging-of-hcc-da-path/": {
+      "shortTitle": "CODEX imaging of HCC",
+      "downloadId": "42465",
+      "doi": "10.7937/BH0R-Y074",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/codex-imaging-of-hcc/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 646,
+      "pathDigest": "6d16a40035c671e736659a1372461801fb8198e56d49f8cbbd8ed96224123565",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    },
+    "data/upenn-gbm-da-path/": {
+      "shortTitle": "UPENN-GBM",
+      "downloadId": "42881",
+      "doi": "10.7937/TCIA.709X-DN49",
+      "datasetUrl": "https://www.cancerimagingarchive.net/collection/upenn-gbm/",
+      "licenseName": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "fileCount": 71,
+      "pathDigest": "eb4c95b9d5678d17f593dc243daa7de9aac3c5166e3f3ed7cadda22afcf5b98c",
+      "knownSizes": [],
+      "s3OnlyPaths": []
+    }
+  }
+}

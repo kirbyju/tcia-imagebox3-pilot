@@ -1,3 +1,5 @@
+import { pathologyPackageCsv } from './package-manifest.js';
+
 const tileModule = 'https://cdn.jsdelivr.net/gh/prafulb/WSITileSource@f405f85764236e0211e10f670eb76db7c28df2db/wsiTileSource.js';
 const navigatorAssets = 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/images/';
 const bucket = 'https://s3.us-west-2.amazonaws.com/tcia-public';
@@ -13,40 +15,40 @@ const volumeRoute = key => key === bratsImage || key === bratsMask
   : key.startsWith(studyPrefix) ? studyUrl : null;
 const el = id => document.getElementById(id);
 const collection = el('collection');
-const files = el('files');
+const fileList = el('file-list');
+const search = el('file-search');
+const format = el('format');
+const more = el('more-files');
+const packageButton = el('package-manifest');
+const packageStatus = el('package-status');
 const status = el('status');
-const manifestLink = document.querySelector('.download');
-const defaultManifest = manifestLink.href;
+const defaultKey = defaultPrefix + 'MSB-00101-03-01.svs';
+const rowsPerStep = 40;
 let metadata = {};
-let defaultKey;
+let packageSpecs = {};
 let viewer;
 let pendingPreview;
 let closeSlide;
 let renderVersion = 0;
-let inventoryVersion = 0;
-let pageTokens = [null];
-let nextToken;
-let entries = new Map();
-let manifestUrl;
+let inventory;
+let searchTimer;
 let selectedKey;
-let selectedBytes;
 
 const pathUrl = key => bucket + '/' + key.split('/').map(encodeURIComponent).join('/');
 const folderOf = key => key.split('/').slice(0, 2).join('/') + '/';
-const labelFor = prefix => metadata[prefix]?.title ?? prefix.split('/')[1];
+const labelFor = prefix => metadata[prefix]?.title ?? packageSpecs[prefix]?.shortTitle ?? prefix.split('/')[1];
 const decodeKey = value => decodeURIComponent(value.replace(/\+/g, ' '));
 
-async function listS3(params) {
+async function listS3(params, signal) {
   const query = new URLSearchParams({ 'list-type': '2', 'encoding-type': 'url', ...params });
-  const response = await fetch(bucket + '?' + query);
+  const response = await fetch(bucket + '?' + query, { signal });
   if (!response.ok) throw new Error('S3 inventory returned HTTP ' + response.status);
   const xml = new DOMParser().parseFromString(await response.text(), 'application/xml');
-  if (xml.documentElement.localName !== 'ListBucketResult') throw new Error('Invalid S3 listing');
+  if (xml.documentElement.localName !== 'ListBucketResult' || xml.querySelector('Name')?.textContent !== 'tcia-public') throw new Error('Invalid S3 listing');
   return xml;
 }
 
-function updateLinks(key, bytes) {
-  selectedBytes = bytes;
+function updateLinks(key) {
   const prefix = folderOf(key);
   const info = metadata[prefix];
   const citation = el('citation');
@@ -62,27 +64,10 @@ function updateLinks(key, bytes) {
   const route = volumeRoute(key);
   if (route) el('volume-link').href = route;
   el('volume-link').hidden = !route;
-  if (manifestUrl) URL.revokeObjectURL(manifestUrl);
-  manifestLink.hidden = key !== defaultKey && !Number.isSafeInteger(bytes);
-  if (key === defaultKey) {
-    manifestLink.href = defaultManifest;
-    manifestLink.download = 'cmb-brca-tdr.csv';
-  } else if (Number.isSafeInteger(bytes)) {
-    const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
-    const header = ['contentUrl', 'sizeBytes', 'fileName', 'collection'];
-    const row = [pathUrl(key), bytes, key.split('/').at(-1), info?.title ?? ''];
-    if (info?.downloadId) {
-      header.push('downloadID');
-      row.push(info.downloadId);
-    }
-    const csv = header.join(',') + '\r\n' + row.map(quote).join(',') + '\r\n';
-    manifestUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-    manifestLink.href = manifestUrl;
-    manifestLink.download = 'tcia-file-tdr.csv';
-  }
+
 }
 
-async function openFile(key, bytes, share = false) {
+async function openFile(key, share = false) {
   if (key === bratsImage) {
     if (share) location.assign(bratsStudyUrl);
     else location.replace(bratsStudyUrl);
@@ -103,7 +88,11 @@ async function openFile(key, bytes, share = false) {
     url.searchParams.set('file', key);
     history.replaceState(null, '', url);
   }
-  updateLinks(key, bytes);
+  updateLinks(key);
+  for (const link of fileList.querySelectorAll('a')) {
+    if (link.dataset.key === key) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
   status.hidden = false;
   const extension = key.split('.').at(-1).toLowerCase();
   const attribution = el('reader-credit');
@@ -163,84 +152,213 @@ async function openFile(key, bytes, share = false) {
   }
 }
 
-async function loadFiles() {
-  const version = ++inventoryVersion;
-  const prefix = collection.value;
-  const token = pageTokens.at(-1);
+const formatOf = key => (key.split('.').at(-1).toLowerCase().replace(/^tif$/, 'tiff'));
+const validKey = key => /^data\/[^/]+\/.+/.test(key ?? '') &&
+  key.split('/').every(part => part && part !== '.' && part !== '..' && !/[\\\x00-\x1f]/.test(part));
+const shareUrl = key => {
+  const url = new URL(location.href);
+  url.searchParams.set('file', key);
+  return url;
+};
+
+function matchesFilters(key, state) {
+  return (!format.value || formatOf(key) === format.value) &&
+    key.slice(state.prefix.length).toLowerCase().includes(search.value.trim().toLowerCase());
+}
+
+function renderFiles(state) {
+  if (inventory !== state) return;
+  const filtered = [...state.files.keys()].filter(key => matchesFilters(key, state));
+  const visible = filtered.slice(0, state.visible);
+  if (selectedKey && selectedKey.startsWith(state.prefix) &&
+      matchesFilters(selectedKey, state) && !visible.includes(selectedKey)) {
+    visible.unshift(selectedKey);
+  }
+  const focusedKey = fileList.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+  const items = visible.map(key => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = shareUrl(key);
+    link.dataset.key = key;
+    link.textContent = key.slice(state.prefix.length);
+    if (key === selectedKey) link.setAttribute('aria-current', 'true');
+    item.append(link);
+    return item;
+  });
+  fileList.replaceChildren(...items);
+  if (focusedKey) [...fileList.querySelectorAll('a')].find(link => link.dataset.key === focusedKey)?.focus({ preventScroll: true });
+  more.hidden = state.done && filtered.length <= state.visible;
+  more.disabled = Boolean(state.pending);
   const message = el('inventory-status');
-  files.disabled = el('previous').disabled = el('next').disabled = true;
-  message.textContent = 'Loading files…';
-  try {
-    const params = { prefix, 'max-keys': '200' };
-    if (token) params['continuation-token'] = token;
-    const xml = await listS3(params);
-    if (version !== inventoryVersion) return;
-    entries = new Map(Array.from(xml.querySelectorAll('Contents'), object => [
-      decodeKey(object.querySelector('Key').textContent), Number(object.querySelector('Size').textContent),
-    ]).filter(([key, size]) => !key.endsWith('/') || size > 0));
-    files.replaceChildren(new Option('Select a file', ''));
-    for (const key of entries.keys()) files.add(new Option(key.slice(prefix.length), key));
-    if (entries.has(selectedKey)) {
-      files.value = selectedKey;
-      updateLinks(selectedKey, entries.get(selectedKey));
-    } else if (selectedKey && folderOf(selectedKey) === prefix) {
-      files.add(new Option(selectedKey.slice(prefix.length), selectedKey), 1);
-      files.value = selectedKey;
+  if (state.error) {
+    message.textContent = 'Could not load all files. Use Load more files to retry.';
+  } else if (state.searching) {
+    message.textContent = `Searching the collection… ${filtered.length.toLocaleString()} matches so far`;
+  } else if (state.pending && !state.files.size) {
+    message.textContent = 'Loading files…';
+  } else if (!filtered.length) {
+    message.textContent = state.done ? 'No matching files.' : 'No matches in the files loaded so far.';
+  } else {
+    message.textContent = `${Math.min(filtered.length, state.visible).toLocaleString()} of ${filtered.length.toLocaleString()} ${state.done ? 'files' : 'loaded files'}`;
+  }
+}
+
+function loadPage(state) {
+  if (state.pending) return state.pending;
+  if (state.done) return Promise.resolve();
+  state.error = false;
+  state.pending = (async () => {
+    const params = { prefix: state.prefix, 'max-keys': '1000' };
+    if (state.token) params['continuation-token'] = state.token;
+    const xml = await listS3(params, state.controller.signal);
+    const objects = [...xml.querySelectorAll('Contents')];
+    if (Number(xml.querySelector('KeyCount')?.textContent) !== objects.length) {
+      throw new Error('S3 listing page count did not match.');
     }
-    nextToken = xml.querySelector('NextContinuationToken')?.textContent;
-    files.disabled = !entries.size;
-    el('previous').disabled = pageTokens.length === 1;
-    el('next').disabled = !nextToken;
-    message.textContent = 'Page ' + pageTokens.length + ' · ' + entries.size + ' files';
+    const truncated = xml.querySelector('IsTruncated')?.textContent;
+    const token = xml.querySelector('NextContinuationToken')?.textContent;
+    if (truncated !== 'false' && (truncated !== 'true' || !token || state.tokens.has(token))) {
+      throw new Error('S3 listing did not return a valid continuation token.');
+    }
+    const page = new Map();
+    for (const object of objects) {
+      const key = decodeKey(object.querySelector('Key').textContent);
+      const size = Number(object.querySelector('Size')?.textContent);
+      if (key.endsWith('/') && size === 0 && key.startsWith(state.prefix)) continue;
+      if (!validKey(key) || !key.startsWith(state.prefix) || state.files.has(key) ||
+          page.has(key) || !Number.isSafeInteger(size) || size < 0) {
+        throw new Error('S3 listing returned an unexpected file.');
+      }
+      page.set(key, size);
+    }
+    for (const [key, size] of page) state.files.set(key, size);
+    if (token) state.tokens.add(token);
+    state.token = token;
+    state.done = truncated === 'false';
+  })().catch(error => {
+    if (!state.controller.signal.aborted) state.error = true;
+    throw error;
+  }).finally(() => {
+    state.pending = null;
+    if (!state.searching) renderFiles(state);
+  });
+  return state.pending;
+}
+
+function resetCollection() {
+  clearTimeout(searchTimer);
+  inventory?.controller.abort();
+  search.value = '';
+  format.value = '';
+  const state = {
+    prefix: collection.value, files: new Map(), controller: new AbortController(),
+    tokens: new Set(), visible: rowsPerStep, done: false,
+  };
+  inventory = state;
+  const spec = packageSpecs[state.prefix];
+  el('package-actions').hidden = !spec;
+  packageButton.disabled = false;
+  packageStatus.textContent = spec ? `${spec.fileCount.toLocaleString()} files in the verified package` : '';
+  const first = loadPage(state);
+  renderFiles(state);
+  void first.catch(() => {});
+}
+
+async function searchCollection(state) {
+  if (inventory !== state || state.searching) return;
+  state.searching = true;
+  renderFiles(state);
+  try {
+    while (inventory === state && !state.done && (search.value.trim() || format.value)) {
+      await loadPage(state);
+    }
+  } catch {
+    // Keep the results already loaded and expose the retry control.
+  } finally {
+    state.searching = false;
+    renderFiles(state);
+  }
+}
+
+function changeFilters() {
+  if (!inventory) return;
+  const state = inventory;
+  state.visible = rowsPerStep;
+  el('results').scrollTop = 0;
+  renderFiles(state);
+  clearTimeout(searchTimer);
+  if ((search.value.trim() || format.value) && !state.done) {
+    searchTimer = setTimeout(() => void searchCollection(state), 240);
+  }
+}
+
+async function downloadPackage() {
+  const state = inventory;
+  const spec = packageSpecs[state?.prefix];
+  if (!spec || packageButton.disabled) return;
+  packageButton.disabled = true;
+  packageStatus.textContent = 'Checking package files against the skill bundle…';
+  try {
+    while (!state.done) {
+      await loadPage(state);
+      if (inventory !== state) return;
+    }
+    const csv = await pathologyPackageCsv(state.prefix, spec, state.files, pathUrl);
+    if (inventory !== state) return;
+    const download = document.createElement('a');
+    download.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    download.download = state.prefix.split('/')[1] + '-tdr.csv';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(download.href), 30_000);
+    packageStatus.textContent = `Manifest saved · ${spec.fileCount.toLocaleString()} package files`;
   } catch (error) {
-    if (version !== inventoryVersion) return;
-    message.textContent = 'Could not list this folder. Select it again or reload the page.';
-    el('previous').disabled = pageTokens.length === 1;
-    console.error(error);
+    if (inventory === state) packageStatus.textContent = error.message;
+  } finally {
+    if (inventory === state) packageButton.disabled = false;
   }
 }
 
 async function main() {
-  const manifest = await fetch(defaultManifest);
-  if (!manifest.ok) throw new Error('Could not load the pilot manifest');
-  const [, row] = (await manifest.text()).trim().split(/\r?\n/);
-  const [url, bytes] = row.split(',');
-  defaultKey = decodeURIComponent(new URL(url).pathname.slice('/tcia-public/'.length));
   const requested = new URLSearchParams(location.search).get('file');
-  const valid = requested && /^data\/[^/]+\/.+/.test(requested) &&
-    requested.split('/').every(part => part !== '.' && part !== '..');
-  const key = valid ? requested : defaultKey;
+  const key = validKey(requested) ? requested : defaultKey;
   if (key === bratsImage) return openFile(key);
-  void openFile(key, key === defaultKey ? Number(bytes) : undefined);
-  if (key !== defaultKey) {
-    fetch(pathUrl(key), { method: 'HEAD' }).then(response => {
-      const length = response.headers.get('Content-Length');
-      if (response.ok && length !== null && key === selectedKey) updateLinks(key, Number(length));
-    }).catch(console.error);
+  void openFile(key);
+  const [mapping, catalog, listing] = await Promise.all([
+    fetch('./collections.json').then(response => response.json()).catch(() => ({})),
+    fetch('./pathology-packages.json').then(response => response.json()).catch(() => ({})),
+    listS3({ prefix: 'data/', delimiter: '/' }),
+  ]);
+  metadata = mapping;
+  packageSpecs = catalog.packages ?? {};
+  const prefixes = [...listing.querySelectorAll('CommonPrefixes > Prefix')].map(node => decodeKey(node.textContent));
+  for (const prefix of prefixes.sort((a, b) => labelFor(a).localeCompare(labelFor(b)))) {
+    collection.add(new Option(labelFor(prefix), prefix));
   }
-  try {
-    const [mapping, listing] = await Promise.all([
-      fetch('./collections.json').then(response => response.json()).catch(() => ({})),
-      listS3({ prefix: 'data/', delimiter: '/' }),
-    ]);
-    metadata = mapping;
-    const prefixes = Array.from(listing.querySelectorAll('CommonPrefixes > Prefix'), node => decodeKey(node.textContent));
-    for (const prefix of prefixes.sort((a, b) => labelFor(a).localeCompare(labelFor(b)))) {
-      collection.add(new Option(labelFor(prefix), prefix));
-    }
-    collection.value = prefixes.includes(folderOf(key)) ? folderOf(key) : defaultPrefix;
-    updateLinks(selectedKey, selectedBytes);
-    void loadFiles();
-  } catch (error) {
-    el('inventory-status').textContent = 'Could not load the S3 inventory. Reload the page to retry.';
-    console.error(error);
-  }
+  collection.value = prefixes.includes(folderOf(key)) ? folderOf(key) : defaultPrefix;
+  if (selectedKey) updateLinks(selectedKey);
+  resetCollection();
 }
 
-collection.addEventListener('change', () => { pageTokens = [null]; void loadFiles(); });
-files.addEventListener('change', () => {
-  if (files.value && files.value !== selectedKey) void openFile(files.value, entries.get(files.value), true);
+collection.addEventListener('change', resetCollection);
+search.addEventListener('input', changeFilters);
+format.addEventListener('change', changeFilters);
+fileList.addEventListener('click', event => {
+  const link = event.target.closest('a[data-key]');
+  if (!link || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  if (link.dataset.key !== selectedKey) void openFile(link.dataset.key, true);
 });
-el('previous').addEventListener('click', () => { pageTokens.pop(); void loadFiles(); });
-el('next').addEventListener('click', () => { pageTokens.push(nextToken); void loadFiles(); });
-main().catch(error => { status.textContent = error.message; });
+more.addEventListener('click', async () => {
+  const state = inventory;
+  state.visible += rowsPerStep;
+  if (search.value.trim() || format.value) {
+    void searchCollection(state);
+  } else if (!state.done && state.visible > state.files.size) {
+    try { await loadPage(state); } catch { /* The list displays the retry control. */ }
+  } else if (state.error) {
+    try { await loadPage(state); } catch { /* The list displays the retry control. */ }
+  }
+  renderFiles(state);
+});
+packageButton.addEventListener('click', () => void downloadPackage());
+main().catch(error => { el('inventory-status').textContent = 'Could not load the S3 collection list. ' + error.message; });

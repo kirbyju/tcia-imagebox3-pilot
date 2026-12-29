@@ -2,9 +2,9 @@
 
 [Open the standalone viewer](https://kirbyju.github.io/tcia-imagebox3-pilot/)
 
-The pilot opens the original public TCIA Aperio slide from S3. The page
-reads its URL from the same [one-slide CSV](cmb-brca-tdr.csv) it offers
-as a TCIA Data Retriever manifest.
+The pilot opens the original public TCIA pathology files directly from S3.
+The CMB-BRCA SVS example opens by default, and each file has a shareable URL
+and a direct S3 download link.
 
 The viewer uses the GeoTIFF tile path from the
 [ImageBox3 demo](https://episphere.github.io/imagebox3/), with the
@@ -14,13 +14,32 @@ ranges directly from S3.
 
 ## Browse the public inventory
 
-Choose a dataset folder and a file. The browser queries the live
-`tcia-public/data/` listing in pages of 200 objects. Collection names and
-TCIA access links come from the TCIA query skill's public AWS mapping and the
-December 10 inventory summary for matching package IDs. Unmapped folders
-appear under their S3 names. Every selected object has a direct S3 link and
-can generate a one-file TDR manifest when the object size is available.
-The original CMB-BRCA test CSV is kept byte-for-byte.
+Choose a dataset folder in the sidebar. Search matches filenames and folder
+names across that S3 prefix, and the format filter can narrow results to SVS,
+NDPI, or TIFF. The current slide stays visible while browsing.
+
+**Get pathology package manifest** exports the complete published file package
+where the bundle inventory can be reconciled with S3. Filters only affect the
+sidebar. For example, the CMB-BRCA folder may contain more S3 slides than its
+published package. Those slides can still be browsed individually.
+
+The small [package verification catalog](pathology-packages.json) is generated
+from the versioned TCIA query skill bundle and an anonymous AWS object listing.
+It records package metadata and a digest of the published file paths. At export
+time the browser obtains current S3 URLs and sizes, verifies the package
+membership, and produces a TDR-compatible CSV. It does not export an incomplete
+package. The CSV retains the S3-relative path for reference, and TDR assigns
+separate output identities to distinct HTTPS objects with the same filename.
+
+Refresh the catalog with the skill's `tcia_aws_public_inventory.py` object
+inventory and the same bundle used to resolve the download IDs:
+
+```sh
+python3 scripts/build_pathology_packages.py \
+  --bundle-dir /path/to/installed/bundle \
+  --mapping /path/to/tcia-query-skill/references/aws_public_download_mapping.csv \
+  --s3-inventory /path/to/aws-object-inventory.csv.gz
+```
 
 SVS files open in ImageBox3. Tiled TIFF and BigTIFF files use GeoTIFF.js
 2.1.3, and Hamamatsu NDPI files use OpenSlide.js 1.0.0-beta.4. Both use
