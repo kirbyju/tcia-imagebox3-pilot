@@ -42,7 +42,7 @@ python3 scripts/build_pathology_packages.py \
   --s3-inventory /path/to/aws-object-inventory.csv.gz
 ```
 
-SVS files open in ImageBox3. Tiled TIFF and BigTIFF files use GeoTIFF.js
+SVS files open in ImageBox3. Tiled and strip-based TIFF files use GeoTIFF.js
 2.1.3, and Hamamatsu NDPI files use OpenSlide.js 1.0.0-beta.4. Both use
 direct S3 range requests and the same OpenSeadragon controls. JPEG and BMP
 use the same pan-and-zoom controls and load the selected image in one request.
@@ -51,6 +51,8 @@ service worker scoped to the pilot to enable cross-origin isolation on GitHub
 Pages. The tab reloads once on the first NDPI visit to activate it.
 
 - [UPENN-GBM NDPI example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fupenn-gbm-da-path%2F7316UP-334.ndpi)
+- [AML Cytomorphology LMU TIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Faml-cytomorphology_lmu-da-path%2FBAS%2FBAS_0001.tiff)
+- [AML Cytomorphology MLL/Helmholtz TIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Faml-cytomorphology_mll_helmholtz-da-path%2FCBFB_MYH11%2FAQK%2Fimage_0.tif)
 - [CODEX Imaging of HCC tiled BigTIFF example](https://kirbyju.github.io/tcia-imagebox3-pilot/?file=data%2Fcodex-imaging-of-hcc-da-path%2Fspleen%2Freg001_cyc002_ch002_CD56.tiff)
 
 NIfTI (`.nii`, `.nii.gz`) and self-contained NRRD (`.nrrd`, `.nrrd.gz`)

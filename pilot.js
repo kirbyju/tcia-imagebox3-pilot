@@ -138,7 +138,7 @@ async function openFile(key, share = false) {
     viewer = window.OpenSeadragon({
       id: 'viewer', prefixUrl: navigatorAssets, visibilityRatio: 1,
       minZoomImageRatio: 1, imageLoaderLimit: 5, immediateRender: true,
-      ...(type === 'raster' ? { maxZoomPixelRatio: 4 } : {}),
+      maxZoomPixelRatio: preview.maxZoomPixelRatio ?? (type === 'raster' ? 4 : 1.1),
       showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true },
     });

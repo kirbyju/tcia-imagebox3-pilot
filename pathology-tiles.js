@@ -88,7 +88,7 @@ export async function openNdpi(url, signal) {
 
 function tiffLevels(images) {
   const full = images[0];
-  if (!full.isTiled) throw new Error('This TIFF is not tiled.');
+  if (!full.isTiled) return [full];
   const width = full.getWidth();
   const height = full.getHeight();
   const ratio = width / height;
@@ -133,9 +133,12 @@ export async function openTiff(url, signal) {
       };
     },
   }, { blockSize: 65536, cacheSize: 1024 }, signal);
-  const count = await tiff.getImageCount();
-  const images = [];
-  for (let index = 0; index < count; index++) images.push(await tiff.getImage(index));
+  const first = await tiff.getImage();
+  const images = [first];
+  if (first.isTiled) {
+    const count = await tiff.getImageCount();
+    for (let index = 1; index < count; index++) images.push(await tiff.getImage(index));
+  }
   const levels = tiffLevels(images);
   const full = levels[0];
   const width = full.getWidth();
@@ -147,7 +150,7 @@ export async function openTiff(url, signal) {
     ? [0, (2 ** Math.min(8, full.getBitsPerSample())) - 1]
     : await grayscaleWindow(levels.at(-1), signal);
 
-  return { source: tileSource(url, { width, height, maxLevel }, async (level, x, y, tileSignal) => {
+  const source = tileSource(url, { width, height, maxLevel }, async (level, x, y, tileSignal) => {
     const scale = 2 ** (level - maxLevel);
     const image = levels.findLast(candidate => candidate.getWidth() >= width * scale) ?? full;
     const targetWidth = Math.min(tileSize, Math.ceil(width * scale) - x * tileSize);
@@ -180,5 +183,6 @@ export async function openTiff(url, signal) {
     }
     context.putImageData(output, 0, 0);
     return context.canvas;
-  }) };
+  });
+  return { source, ...(full.isTiled ? {} : { maxZoomPixelRatio: 16 }) };
 }
