@@ -109,6 +109,6 @@ footer small { flex-basis: 100%; font-size: inherit; }
 
 @media (max-width: 52rem) {
   .workspace { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .browser { max-height: 22rem; }
+  .browser { max-height: 28rem; }
   #viewer { height: max(26rem, 60dvh); }
 }
