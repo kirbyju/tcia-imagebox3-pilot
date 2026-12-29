@@ -4,6 +4,13 @@ const bucket = 'https://s3.us-west-2.amazonaws.com/tcia-public';
 const defaultPrefix = 'data/cmb-brca-da-path/';
 const studyPrefix = 'data/bcbm-radiogenomics-da-rad/BCBM-RadioGenomics-0-0/';
 const studyUrl = 'https://kirbyju.github.io/tcia-nifti-viewer-pilot/?study=BCBM-RadioGenomics-0-0';
+const bratsPrefix = 'data/brats-africa-da-rad1/Glioma/BraTS-SSA-00002-000/';
+const bratsImage = bratsPrefix + 'BraTS-SSA-00002-000-t1c.nii.gz';
+const bratsMask = bratsPrefix + 'BraTS-SSA-00002-000-seg.nii.gz';
+const bratsStudyUrl = 'https://kirbyju.github.io/tcia-nifti-viewer-pilot/?study=BraTS-SSA-00002-000';
+const volumeRoute = key => key === bratsImage || key === bratsMask
+  ? bratsStudyUrl
+  : key.startsWith(studyPrefix) ? studyUrl : null;
 const el = id => document.getElementById(id);
 const collection = el('collection');
 const files = el('files');
@@ -49,8 +56,9 @@ function updateLinks(key, bytes) {
   el('cmb-credit').hidden = !/^data\/cmb-/.test(prefix);
   el('source-file').href = pathUrl(key);
   el('source-file').hidden = false;
-  el('volume-link').href = studyUrl;
-  el('volume-link').hidden = !key.startsWith(studyPrefix);
+  const route = volumeRoute(key);
+  if (route) el('volume-link').href = route;
+  el('volume-link').hidden = !route;
   if (manifestUrl) URL.revokeObjectURL(manifestUrl);
   manifestLink.hidden = key !== defaultKey && !Number.isSafeInteger(bytes);
   if (key === defaultKey) {
@@ -72,6 +80,11 @@ function updateLinks(key, bytes) {
 }
 
 async function openFile(key, bytes, share = false) {
+  if (key === bratsImage) {
+    if (share) location.assign(bratsStudyUrl);
+    else location.replace(bratsStudyUrl);
+    return;
+  }
   selectedKey = key;
   const version = ++renderVersion;
   viewer?.destroy();
@@ -85,7 +98,7 @@ async function openFile(key, bytes, share = false) {
   updateLinks(key, bytes);
   status.hidden = false;
   if (!/\.svs$/i.test(key)) {
-    status.textContent = key.startsWith(studyPrefix)
+    status.textContent = volumeRoute(key)
       ? 'Use Open MRI and masks in SlicerLive to view this study.'
       : 'Preview is available for SVS slides and the linked SlicerLive study. Use Open S3 file to access this object.';
     return;
@@ -154,6 +167,7 @@ async function main() {
   const valid = requested && /^data\/[^/]+\/.+/.test(requested) &&
     requested.split('/').every(part => part !== '.' && part !== '..');
   const key = valid ? requested : defaultKey;
+  if (key === bratsImage) return openFile(key);
   void openFile(key, key === defaultKey ? Number(bytes) : undefined);
   if (key !== defaultKey) {
     fetch(pathUrl(key), { method: 'HEAD' }).then(response => {

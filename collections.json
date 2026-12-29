@@ -64,5 +64,10 @@
     "downloadId": 41733,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-mml/",
     "doi": "10.7937/SZKB-SW39"
+  },
+  "data/brats-africa-da-rad1/": {
+    "title": "BraTS-Africa",
+    "url": "https://www.cancerimagingarchive.net/collection/brats-africa/",
+    "doi": "10.7937/v8h6-8x67"
   }
 }
