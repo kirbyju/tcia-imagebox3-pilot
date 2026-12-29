@@ -4,17 +4,23 @@ const columns = [
 ];
 const quote = value => '"' + String(value ?? '').replaceAll('"', '""') + '"';
 
-export async function pathologyPackageCsv(prefix, spec, files, pathUrl) {
+async function digest(items) {
+  const bytes = new TextEncoder().encode(JSON.stringify(items));
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+    .map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function packageCsv(prefix, spec, files, pathUrl) {
   const excluded = new Set(spec.s3OnlyPaths ?? []);
   const paths = [...files.keys()]
     .map(key => key.slice(prefix.length))
     .filter(path => !excluded.has(path))
     .sort();
-  const encoded = new TextEncoder().encode(JSON.stringify(paths));
-  const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', encoded))]
-    .map(value => value.toString(16).padStart(2, '0')).join('');
-  if (paths.length !== spec.fileCount || digest !== spec.pathDigest) {
+  if (paths.length !== spec.fileCount || await digest(paths) !== spec.pathDigest) {
     throw new Error('S3 files differ from the verified package inventory.');
+  }
+  if (spec.sizeDigest && await digest(paths.map(path => [path, files.get(prefix + path)])) !== spec.sizeDigest) {
+    throw new Error('S3 file sizes differ from the verified package inventory.');
   }
   for (const [path, size] of spec.knownSizes ?? []) {
     if (files.get(prefix + path) !== size) {

@@ -19,7 +19,7 @@ names across that S3 prefix. The list includes supported pathology and volume
 formats. If the first listing page has no viewable files, the browser checks
 nearby subfolders for previews. The current preview stays visible while browsing.
 
-**Get pathology package manifest** exports the complete published file package
+**Get package manifest** exports the complete published file package
 where the bundle inventory can be reconciled with S3. Filters only affect the
 sidebar. For example, the CMB-BRCA folder may contain more S3 slides than its
 published package. Those slides can still be browsed individually.
@@ -29,8 +29,16 @@ from the versioned TCIA query skill bundle and an anonymous AWS object listing.
 It records package metadata and a digest of the published file paths. At export
 time the browser obtains current S3 URLs and sizes, verifies the package
 membership, and produces a TDR-compatible CSV. It does not export an incomplete
-package. The CSV retains the S3-relative path for reference, and TDR assigns
-separate output identities to distinct HTTPS objects with the same filename.
+package. The separate [radiology catalog](radiology-packages.json) uses the
+same check. Where the bundle lacks a complete file inventory, it uses the official
+public package listing for the download ID in the bundle. Archive-level
+manifests download the original ZIP. Faspex-generated checksum sidecars that
+are absent on S3 are excluded only where explicitly listed in the
+[radiology package mapping](references/radiology-packages.json).
+
+For PROSTATEx, the CSV includes both files of every verified MHD/ZRAW pair
+with their original relative paths. TDR's direct-URL downloads use per-file
+output folders. To open an MHD locally, put the paired ZRAW beside it. TDR assigns separate output identities to distinct HTTPS objects with the same filename.
 
 Refresh the catalog with the skill's `tcia_aws_public_inventory.py` object
 inventory and the same bundle used to resolve the download IDs:
@@ -41,6 +49,14 @@ python3 scripts/build_pathology_packages.py \
   --mapping /path/to/tcia-query-skill/references/aws_public_download_mapping.csv \
   --s3-inventory /path/to/aws-object-inventory.csv.gz
 ```
+
+For the radiology catalog, replace `--mapping` with
+`--radiology-map references/radiology-packages.json`, add
+`--official-inventories /path/to/listings` and
+`--verified-pairs /path/to/verified-metaimage-pairs.csv`, and set
+`--output radiology-packages.json`. Supplemental listings are named
+`<download-id>.csv` with `package_path,size_bytes` columns. The pairs CSV
+uses `header_key,companion_key` columns for S3 keys verified against the header.
 
 SVS files open in ImageBox3. Tiled and strip-based TIFF files use GeoTIFF.js
 2.1.3, and Hamamatsu NDPI files use OpenSlide.js 1.0.0-beta.4. Both use

@@ -1,5 +1,5 @@
 import { isPublicKey, previewType } from './file-types.js';
-import { pathologyPackageCsv } from './package-manifest.js';
+import { packageCsv } from './package-manifest.js?v=radiology-packages';
 
 const tileModule = 'https://cdn.jsdelivr.net/gh/prafulb/WSITileSource@f405f85764236e0211e10f670eb76db7c28df2db/wsiTileSource.js';
 const navigatorAssets = 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/images/';
@@ -308,7 +308,10 @@ function resetCollection() {
   const spec = packageSpecs[state.prefix];
   el('package-actions').hidden = !spec;
   packageButton.disabled = false;
-  packageStatus.textContent = spec ? `${spec.fileCount.toLocaleString()} files in the verified package` : '';
+  packageStatus.textContent = spec
+    ? `${spec.fileCount.toLocaleString()} files in the verified package` +
+      (spec.metaImagePairCount ? ` · ${spec.metaImagePairCount.toLocaleString()} MHD/ZRAW pairs` : '')
+    : '';
   const first = loadPage(state);
   renderFiles(state);
   void first.then(() => discoverFiles(state)).catch(() => {});
@@ -353,7 +356,7 @@ async function downloadPackage() {
       await loadPage(state);
       if (inventory !== state) return;
     }
-    const csv = await pathologyPackageCsv(state.prefix, spec, state.files, pathUrl);
+    const csv = await packageCsv(state.prefix, spec, state.files, pathUrl);
     if (inventory !== state) return;
     const download = document.createElement('a');
     download.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -372,13 +375,14 @@ async function main() {
   const requested = new URLSearchParams(location.search).get('file');
   const key = isPublicKey(requested) ? requested : defaultKey;
   void openFile(key);
-  const [mapping, catalog, listing] = await Promise.all([
+  const [mapping, pathologyCatalog, radiologyCatalog, listing] = await Promise.all([
     fetch('./collections.json').then(response => response.json()).catch(() => ({})),
     fetch('./pathology-packages.json').then(response => response.json()).catch(() => ({})),
+    fetch('./radiology-packages.json?v=radiology-packages').then(response => response.json()).catch(() => ({})),
     listS3({ prefix: 'data/', delimiter: '/' }),
   ]);
   metadata = mapping;
-  packageSpecs = catalog.packages ?? {};
+  packageSpecs = { ...pathologyCatalog.packages, ...radiologyCatalog.packages };
   const prefixes = [...listing.querySelectorAll('CommonPrefixes > Prefix')].map(node => decodeKey(node.textContent));
   for (const prefix of prefixes.sort((a, b) => labelFor(a).localeCompare(labelFor(b)))) {
     collection.add(new Option(labelFor(prefix), prefix));

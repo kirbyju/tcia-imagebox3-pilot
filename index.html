@@ -7,7 +7,7 @@
   <title>TCIA public S3 viewer</title>
   <link rel="stylesheet" href="./pilot.css">
   <script defer src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js"></script>
-  <script type="module" src="./pilot.js?v=strip-tiff"></script>
+  <script type="module" src="./pilot.js?v=radiology-packages"></script>
 </head>
 <body>
   <main>
@@ -25,7 +25,7 @@
       <aside class="browser" aria-label="Browse files">
         <label>Dataset folder <select id="collection"></select></label>
         <div class="package-actions" id="package-actions" hidden>
-          <button id="package-manifest" type="button">Get pathology package manifest</button>
+          <button id="package-manifest" type="button">Get package manifest</button>
           <p id="package-status" role="status"></p>
         </div>
         <label>Search files <input id="file-search" type="search" placeholder="Filename or folder"></label>
