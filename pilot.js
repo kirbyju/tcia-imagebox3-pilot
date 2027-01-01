@@ -373,7 +373,7 @@ async function main() {
   const key = isPublicKey(requested) ? requested : defaultKey;
   void openFile(key);
   const [mapping, pathologyCatalog, radiologyCatalog, listing] = await Promise.all([
-    fetch('./collections.json?v=ptgbm-manifests').then(response => response.json()).catch(() => ({})),
+    fetch('./collections.json?v=package-labels').then(response => response.json()).catch(() => ({})),
     fetch('./pathology-packages.json').then(response => response.json()).catch(() => ({})),
     fetch('./radiology-packages.json?v=ptgbm-manifests').then(response => response.json()).catch(() => ({})),
     listS3({ prefix: 'data/', delimiter: '/' }),
