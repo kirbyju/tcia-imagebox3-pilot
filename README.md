@@ -75,8 +75,7 @@ NIfTI (`.nii`, `.nii.gz`) and self-contained NRRD (`.nrrd`, `.nrrd.gz`)
 volumes open in the embedded SlicerLive viewer, along with MHA volumes with
 embedded voxel data. For detached MetaImage pairs,
 select the `.mhd` header. The viewer reads the binary `.zraw` or `.raw` companion
-named in the header from the same S3 folder. It uses WebGPU and can also
-open in a separate tab. The BCBM-RadioGenomics and BraTS-Africa examples reuse
+named in the header from the same S3 folder. It uses WebGPU. The BCBM-RadioGenomics and BraTS-Africa examples reuse
 the published radiology pilot manifests when the exact source or mask is
 selected, and the renderer verifies the grids before applying overlays.
 Other selected volumes open individually. Standalone masks do not get an

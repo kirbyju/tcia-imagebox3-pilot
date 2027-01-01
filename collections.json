@@ -82,5 +82,15 @@
     "title": "PROSTATEx Ktrans and supporting files",
     "url": "https://www.cancerimagingarchive.net/collection/ProstateX/",
     "doi": "10.7937/K9TCIA.2017.MURS5CL"
+  },
+  "data/ucsd-ptgbm-da-rad/": {
+    "title": "UCSD-PTGBM",
+    "folderLabel": "UCSD-PTGBM (Images and Segmentations)",
+    "url": "https://www.cancerimagingarchive.net/collection/ucsd-ptgbm/"
+  },
+  "data/ucsd-ptgbm-da-rad2-2/": {
+    "title": "UCSD-PTGBM",
+    "folderLabel": "UCSD-PTGBM (BraTS-GLI 2024 Test Data)",
+    "url": "https://www.cancerimagingarchive.net/collection/ucsd-ptgbm/"
   }
 }

@@ -29,7 +29,7 @@ let selectedKey;
 
 const pathUrl = key => bucket + '/' + key.split('/').map(encodeURIComponent).join('/');
 const folderOf = key => key.split('/').slice(0, 2).join('/') + '/';
-const labelFor = prefix => metadata[prefix]?.title ?? packageSpecs[prefix]?.shortTitle ?? prefix.split('/')[1];
+const labelFor = prefix => metadata[prefix]?.folderLabel ?? metadata[prefix]?.title ?? packageSpecs[prefix]?.shortTitle ?? prefix.split('/')[1];
 const decodeKey = value => decodeURIComponent(value.replace(/\+/g, ' '));
 
 async function listS3(params, signal) {
@@ -83,8 +83,6 @@ async function openFile(key, share = false) {
   status.hidden = false;
   const type = previewType(key);
   const attribution = el('reader-credit');
-  const volumeLink = el('volume-link');
-  volumeLink.hidden = type !== 'volume';
   el('viewer').hidden = type === 'volume';
   el('viewer-hint').textContent = type === 'volume'
     ? 'Scroll to change slices. Drag the 3D view to rotate.'
@@ -106,7 +104,6 @@ async function openFile(key, share = false) {
   if (type === 'volume') {
     const url = new URL('./radiology/', location.href);
     url.searchParams.set('file', key);
-    volumeLink.href = url.href;
     volumeFrame = document.createElement('iframe');
     volumeFrame.className = 'volume-viewer';
     volumeFrame.title = 'Radiology volume viewer';
@@ -376,9 +373,9 @@ async function main() {
   const key = isPublicKey(requested) ? requested : defaultKey;
   void openFile(key);
   const [mapping, pathologyCatalog, radiologyCatalog, listing] = await Promise.all([
-    fetch('./collections.json').then(response => response.json()).catch(() => ({})),
+    fetch('./collections.json?v=ptgbm-manifests').then(response => response.json()).catch(() => ({})),
     fetch('./pathology-packages.json').then(response => response.json()).catch(() => ({})),
-    fetch('./radiology-packages.json?v=radiology-packages').then(response => response.json()).catch(() => ({})),
+    fetch('./radiology-packages.json?v=ptgbm-manifests').then(response => response.json()).catch(() => ({})),
     listS3({ prefix: 'data/', delimiter: '/' }),
   ]);
   metadata = mapping;
