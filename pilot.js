@@ -303,6 +303,11 @@ function resetCollection() {
   };
   inventory = state;
   const spec = packageSpecs[state.prefix];
+  const description = el('dataset-description');
+  const datasetUrl = metadata[state.prefix]?.datasetUrl ?? spec?.datasetUrl;
+  description.hidden = !datasetUrl;
+  if (datasetUrl) description.href = datasetUrl;
+  else description.removeAttribute('href');
   el('package-actions').hidden = !spec;
   packageButton.disabled = false;
   packageStatus.textContent = spec
@@ -373,7 +378,7 @@ async function main() {
   const key = isPublicKey(requested) ? requested : defaultKey;
   void openFile(key);
   const [mapping, pathologyCatalog, radiologyCatalog, listing] = await Promise.all([
-    fetch('./collections.json?v=package-labels').then(response => response.json()).catch(() => ({})),
+    fetch('./collections.json?v=dataset-description').then(response => response.json()).catch(() => ({})),
     fetch('./pathology-packages.json').then(response => response.json()).catch(() => ({})),
     fetch('./radiology-packages.json?v=ptgbm-manifests').then(response => response.json()).catch(() => ({})),
     listS3({ prefix: 'data/', delimiter: '/' }),

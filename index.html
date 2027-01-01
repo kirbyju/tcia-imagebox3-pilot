@@ -7,7 +7,7 @@
   <title>TCIA public S3 viewer</title>
   <link rel="stylesheet" href="./pilot.css">
   <script defer src="https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js"></script>
-  <script type="module" src="./pilot.js?v=package-labels"></script>
+  <script type="module" src="./pilot.js?v=dataset-description"></script>
 </head>
 <body>
   <main>
@@ -23,6 +23,7 @@
     <div class="workspace">
       <aside class="browser" aria-label="Browse files">
         <label>Dataset folder <select id="collection"></select></label>
+        <a id="dataset-description" hidden>Dataset description</a>
         <div class="package-actions" id="package-actions" hidden>
           <button id="package-manifest" type="button">Get package manifest</button>
           <p id="package-status" role="status"></p>
