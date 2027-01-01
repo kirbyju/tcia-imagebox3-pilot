@@ -4,7 +4,7 @@
     "downloadId": 41487,
     "url": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/",
     "doi": "10.7937/tcia.2019.36f5o9ld",
-    "folderLabel": "AML-Cytomorphology_LMU",
+    "folderLabel": "AML-Cytomorphology_LMU (LMU)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_lmu/"
   },
   "data/aml-cytomorphology_mll_helmholtz-da-path/": {
@@ -12,7 +12,7 @@
     "downloadId": 41371,
     "url": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/",
     "doi": "10.7937/6PPE-4020",
-    "folderLabel": "AML-Cytomorphology_MLL_Helmholtz",
+    "folderLabel": "AML-Cytomorphology_MLL_Helmholtz (MLL and Helmholtz)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/aml-cytomorphology_mll_helmholtz/"
   },
   "data/aurora-metastatic-breast-multiomics-da-path/": {
@@ -20,7 +20,7 @@
     "downloadId": 52487,
     "url": "https://www.cancerimagingarchive.net/collection/aurora-metastatic-breast-multiomics/",
     "doi": "10.7937/5qab-rb15",
-    "folderLabel": "AURORA-Metastatic-Breast-Multiomics",
+    "folderLabel": "AURORA-Metastatic-Breast-Multiomics (Pathology)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/aurora-metastatic-breast-multiomics/"
   },
   "data/bcbm-radiogenomics-da-rad/": {
@@ -28,7 +28,7 @@
     "downloadId": 50097,
     "url": "https://www.cancerimagingarchive.net/collection/bcbm-radiogenomics/",
     "doi": "10.7937/rrse-w278",
-    "folderLabel": "BCBM-RadioGenomics",
+    "folderLabel": "BCBM-RadioGenomics (MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/bcbm-radiogenomics/"
   },
   "data/cmb-aml-da-path/": {
@@ -36,7 +36,7 @@
     "downloadId": 41647,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-aml/",
     "doi": "10.7937/PCTE-6M66",
-    "folderLabel": "CMB-AML",
+    "folderLabel": "CMB-AML (Acute Myeloid Leukemia Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-aml/"
   },
   "data/cmb-brca-da-path/": {
@@ -44,7 +44,7 @@
     "downloadId": 49489,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-brca/",
     "doi": "10.7937/dx22-8j71",
-    "folderLabel": "CMB-BRCA",
+    "folderLabel": "CMB-BRCA (Breast Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-brca/"
   },
   "data/cmb-crc-da-path/": {
@@ -52,7 +52,7 @@
     "downloadId": 41657,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-crc/",
     "doi": "10.7937/DJG7-GZ87",
-    "folderLabel": "CMB-CRC",
+    "folderLabel": "CMB-CRC (Colorectal Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-crc/"
   },
   "data/cmb-gec-da-path/": {
@@ -60,7 +60,7 @@
     "downloadId": 41679,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-gec/",
     "doi": "10.7937/E7KH-R486",
-    "folderLabel": "CMB-GEC",
+    "folderLabel": "CMB-GEC (Gastroesophageal Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-gec/"
   },
   "data/cmb-lca-da-path/": {
@@ -68,7 +68,7 @@
     "downloadId": 41689,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-lca/",
     "doi": "10.7937/3CX3-S132",
-    "folderLabel": "CMB-LCA",
+    "folderLabel": "CMB-LCA (Lung Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-lca/"
   },
   "data/cmb-mel-da-path/": {
@@ -76,7 +76,7 @@
     "downloadId": 41711,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-mel/",
     "doi": "10.7937/GWSP-WH72",
-    "folderLabel": "CMB-MEL",
+    "folderLabel": "CMB-MEL (Melanoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-mel/"
   },
   "data/cmb-mml-da-path/": {
@@ -84,33 +84,33 @@
     "downloadId": 41733,
     "url": "https://www.cancerimagingarchive.net/collection/cmb-mml/",
     "doi": "10.7937/SZKB-SW39",
-    "folderLabel": "CMB-MML",
+    "folderLabel": "CMB-MML (Multiple Myeloma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cmb-mml/"
   },
   "data/brats-africa-da-rad1/": {
     "title": "BraTS-Africa",
     "url": "https://www.cancerimagingarchive.net/collection/brats-africa/",
     "doi": "10.7937/v8h6-8x67",
-    "folderLabel": "BraTS-Africa",
+    "folderLabel": "BraTS-Africa (MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/brats-africa/"
   },
   "data/codex-imaging-of-hcc-da-path/": {
     "title": "CODEX Imaging of HCC",
     "url": "https://www.cancerimagingarchive.net/collection/codex-imaging-of-hcc/",
-    "folderLabel": "CODEX imaging of HCC",
+    "folderLabel": "CODEX imaging of HCC (Tissue Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/codex-imaging-of-hcc/"
   },
   "data/upenn-gbm-da-path/": {
     "title": "UPENN-GBM Pathology",
     "url": "https://www.cancerimagingarchive.net/tcia-downloads/upenn-gbm-da-path-1/",
-    "folderLabel": "UPENN-GBM (Pathology)",
+    "folderLabel": "UPENN-GBM (Pathology Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/upenn-gbm/"
   },
   "data/prostatex-da-other/": {
     "title": "PROSTATEx Ktrans and supporting files",
     "url": "https://www.cancerimagingarchive.net/collection/ProstateX/",
     "doi": "10.7937/K9TCIA.2017.MURS5CL",
-    "folderLabel": "PROSTATEx",
+    "folderLabel": "PROSTATEx (Ktrans and Supporting Files)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/prostatex/"
   },
   "data/ucsd-ptgbm-da-rad/": {
@@ -126,7 +126,7 @@
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/ucsd-ptgbm/"
   },
   "data/bone-marrow-cytomorphology_mll_helmholtz_fraunhofer-da-path/": {
-    "folderLabel": "Bone-Marrow-Cytomorphology_MLL_Helmholtz_Fraunhofer",
+    "folderLabel": "Bone-Marrow-Cytomorphology_MLL_Helmholtz_Fraunhofer (MLL, Helmholtz and Fraunhofer)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/bone-marrow-cytomorphology_mll_helmholtz_fraunhofer/"
   },
   "data/brain-mets-lung-mri-path-segs-da-path/": {
@@ -138,135 +138,135 @@
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/brain-mets-lung-mri-path-segs/"
   },
   "data/brats-peds-da-rad/": {
-    "folderLabel": "BraTS-PEDs",
+    "folderLabel": "BraTS-PEDs (Training and Validation Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/brats-peds/"
   },
   "data/brats-tcga-gbm-da-other/": {
-    "folderLabel": "BraTS-TCGA-GBM",
+    "folderLabel": "BraTS-TCGA-GBM (MRI and Segmentations (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/brats-tcga-gbm/"
   },
   "data/brats-tcga-lgg-da-other/": {
-    "folderLabel": "BraTS-TCGA-LGG",
+    "folderLabel": "BraTS-TCGA-LGG (MRI and Segmentations (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/brats-tcga-lgg/"
   },
   "data/breastdcedl_ispy2/": {
-    "folderLabel": "BreastDCEDL_ISPY2",
+    "folderLabel": "BreastDCEDL_ISPY2 (Images and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/breastdcedl_ispy2/"
   },
   "data/c-nmc-2019-da-path/": {
-    "folderLabel": "C-NMC 2019",
+    "folderLabel": "C-NMC 2019 (Cell Microscopy)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/c-nmc-2019/"
   },
   "data/capsule-endoscopy-sb-net-da-other/": {
-    "folderLabel": "Capsule-Endoscopy-SB-NET",
+    "folderLabel": "Capsule-Endoscopy-SB-NET (Small Bowel Neuroendocrine Tumors)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/capsule-endoscopy-sb-net/"
   },
   "data/catch-da-path/": {
-    "folderLabel": "CATCH",
+    "folderLabel": "CATCH (Canine Skin Tumor Histology)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/catch/"
   },
   "data/cdd-cesm-da-other/": {
-    "folderLabel": "CDD-CESM",
+    "folderLabel": "CDD-CESM (Low-Energy and Subtracted Mammograms)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cdd-cesm/"
   },
   "data/cfb-gbm-da-rad/": {
-    "folderLabel": "CFB-GBM",
+    "folderLabel": "CFB-GBM (Images and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cfb-gbm/"
   },
   "data/cptac-aml-da-path/": {
-    "folderLabel": "CPTAC-AML",
+    "folderLabel": "CPTAC-AML (Acute Myeloid Leukemia Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-aml/"
   },
   "data/cptac-brca-da-path/": {
-    "folderLabel": "CPTAC-BRCA",
+    "folderLabel": "CPTAC-BRCA (Breast Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-brca/"
   },
   "data/cptac-ccrcc-da-path-nonccrcc/": {
-    "folderLabel": "CPTAC-CCRCC (Non-CCRCC Slides)",
+    "folderLabel": "CPTAC-CCRCC (Non-Clear-Cell Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-ccrcc/"
   },
   "data/cptac-ccrcc-da-path/": {
-    "folderLabel": "CPTAC-CCRCC (CCRCC Slides)",
+    "folderLabel": "CPTAC-CCRCC (Clear-Cell Renal Cell Carcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-ccrcc/"
   },
   "data/cptac-cm-da-path/": {
-    "folderLabel": "CPTAC-CM",
+    "folderLabel": "CPTAC-CM (Cutaneous Melanoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-cm/"
   },
   "data/cptac-coad-da-path/": {
-    "folderLabel": "CPTAC-COAD",
+    "folderLabel": "CPTAC-COAD (Colon Adenocarcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-coad/"
   },
   "data/cptac-gbm-da-path/": {
-    "folderLabel": "CPTAC-GBM",
+    "folderLabel": "CPTAC-GBM (Glioblastoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-gbm/"
   },
   "data/cptac-glioblastoma-codex-da-path/": {
-    "folderLabel": "CPTAC-Glioblastoma-CODEX",
+    "folderLabel": "CPTAC-Glioblastoma-CODEX (CODEX Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/cptac-glioblastoma-codex/"
   },
   "data/cptac-hnscc-da-path/": {
-    "folderLabel": "CPTAC-HNSCC",
+    "folderLabel": "CPTAC-HNSCC (Head and Neck Squamous Cell Carcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-hnscc/"
   },
   "data/cptac-lscc-da-path/": {
-    "folderLabel": "CPTAC-LSCC",
+    "folderLabel": "CPTAC-LSCC (Lung Squamous Cell Carcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-lscc/"
   },
   "data/cptac-luad-da-path-da-path/": {
-    "folderLabel": "CPTAC-LUAD",
+    "folderLabel": "CPTAC-LUAD (Lung Adenocarcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-luad/"
   },
   "data/cptac-ov-da-path/": {
-    "folderLabel": "CPTAC-OV",
+    "folderLabel": "CPTAC-OV (Ovarian Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-ov/"
   },
   "data/cptac-pda-da-path/": {
-    "folderLabel": "CPTAC-PDA",
+    "folderLabel": "CPTAC-PDA (Pancreatic Ductal Adenocarcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-pda/"
   },
   "data/cptac-sar-da-path/": {
-    "folderLabel": "CPTAC-SAR",
+    "folderLabel": "CPTAC-SAR (Sarcoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-sar/"
   },
   "data/cptac-stad-da-path/": {
-    "folderLabel": "CPTAC-STAD",
+    "folderLabel": "CPTAC-STAD (Gastric Adenocarcinoma Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-stad/"
   },
   "data/cptac-ucec-da-path/": {
-    "folderLabel": "CPTAC-UCEC",
+    "folderLabel": "CPTAC-UCEC (Endometrial Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/cptac-ucec/"
   },
   "data/crc_ffpe-codex_cellneighs-da-path/": {
-    "folderLabel": "CRC_FFPE-CODEX_CellNeighs",
+    "folderLabel": "CRC_FFPE-CODEX_CellNeighs (Cell Neighborhood Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/crc_ffpe-codex_cellneighs/"
   },
   "data/dlbcl-morphology-da-path/": {
-    "folderLabel": "DLBCL-Morphology",
+    "folderLabel": "DLBCL-Morphology (Slides, Tissue Microarrays and Cells)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/dlbcl-morphology/"
   },
   "data/duke-breast-cancer-mri-da-other-3/": {
-    "folderLabel": "Duke-Breast-Cancer-MRI (2D Segmentations)",
+    "folderLabel": "Duke-Breast-Cancer-MRI (2D Breast and FGT Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/duke-breast-cancer-mri/"
   },
   "data/duke-breast-cancer-mri-da-other-9/": {
-    "folderLabel": "Duke-Breast-Cancer-MRI (3D Segmentations)",
+    "folderLabel": "Duke-Breast-Cancer-MRI (3D Breast and FGT Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/duke-breast-cancer-mri/"
   },
   "data/hancock-da-path/": {
-    "folderLabel": "HANCOCK",
+    "folderLabel": "HANCOCK (Head and Neck Pathology)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/hancock/"
   },
   "data/he-vs-mpm-da-path/": {
-    "folderLabel": "HE-vs-MPM",
+    "folderLabel": "HE-vs-MPM (Breast Histology and Multiphoton Microscopy)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/he-vs-mpm/"
   },
   "data/her2-tumor-rois-da-path/": {
-    "folderLabel": "HER2 tumor ROIs",
+    "folderLabel": "HER2 tumor ROIs (Breast Pathology and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/her2-tumor-rois/"
   },
   "data/histologyhsi-bc-recurrence-da-path/": {
-    "folderLabel": "HistologyHSI-BC-Recurrence",
+    "folderLabel": "HistologyHSI-BC-Recurrence (Histology and Hyperspectral Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/histologyhsi-bc-recurrence/"
   },
   "data/hungarian-colorectal-screening-da-path-2/": {
@@ -278,131 +278,131 @@
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/hungarian-colorectal-screening/"
   },
   "data/icdc-glioma-da-path-da-path/": {
-    "folderLabel": "ICDC-Glioma",
+    "folderLabel": "ICDC-Glioma (Canine Pathology Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/icdc-glioma/"
   },
   "data/ispy1-tumor-seg-radiomics-da-rad/": {
-    "folderLabel": "ISPY1-Tumor-SEG-Radiomics",
+    "folderLabel": "ISPY1-Tumor-SEG-Radiomics (Breast MRI and Tumor Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/ispy1-tumor-seg-radiomics/"
   },
   "data/ivygap-radiomics-da-other-1/": {
-    "folderLabel": "IvyGAP-Radiomics (SRI Atlas)",
+    "folderLabel": "IvyGAP-Radiomics (SRI Atlas Images and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/ivygap-radiomics/"
   },
   "data/ivygap-radiomics-da-other/": {
-    "folderLabel": "IvyGAP-Radiomics (MNI Atlas)",
+    "folderLabel": "IvyGAP-Radiomics (MNI Atlas Images and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/ivygap-radiomics/"
   },
   "data/lidc-annot-nlst501-da-rad3/": {
-    "folderLabel": "LIDC-annot-NLST501",
+    "folderLabel": "LIDC-annot-NLST501 (NIfTI Masks)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/lidc-annot-nlst501/"
   },
   "data/lung-fused-ct-pathology-da-path/": {
-    "folderLabel": "Lung-Fused-CT-Pathology",
+    "folderLabel": "Lung-Fused-CT-Pathology (CT, Pathology and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/lung-fused-ct-pathology/"
   },
   "data/midi-b-test-midi-b-validation-da-other1/": {
-    "folderLabel": "MIDI-B-Test-MIDI-B-Validation (Validation Answer Key)",
+    "folderLabel": "MIDI-B-Test-MIDI-B-Validation (Validation Answer Key (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/midi-b-test-midi-b-validation/"
   },
   "data/midi-b-test-midi-b-validation-da-other4/": {
-    "folderLabel": "MIDI-B-Test-MIDI-B-Validation (Test Answer Key)",
+    "folderLabel": "MIDI-B-Test-MIDI-B-Validation (Test Answer Key (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/midi-b-test-midi-b-validation/"
   },
   "data/mimm_sbilab-da-path/": {
-    "folderLabel": "MiMM_SBILab",
+    "folderLabel": "MiMM_SBILab (Multiple Myeloma Microscopy)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/mimm_sbilab/"
   },
   "data/mri-dir-da-other/": {
-    "folderLabel": "MRI-DIR",
+    "folderLabel": "MRI-DIR (Image Registration Data (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/mri-dir/"
   },
   "data/mu-glioma-post-da-rad1/": {
-    "folderLabel": "MU-Glioma-Post",
+    "folderLabel": "MU-Glioma-Post (Postoperative MRI)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/mu-glioma-post/"
   },
   "data/nadt-prostate-da-path/": {
-    "folderLabel": "NADT-Prostate",
+    "folderLabel": "NADT-Prostate (Biopsy Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/nadt-prostate/"
   },
   "data/nlst-da-path/": {
-    "folderLabel": "NLST",
+    "folderLabel": "NLST (Pathology Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/nlst/"
   },
   "data/nlst-new-lesion-longct-da-rad/": {
-    "folderLabel": "NLST-New-lesion-LongCT",
+    "folderLabel": "NLST-New-lesion-LongCT (Longitudinal CT)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/nlst-new-lesion-longct/"
   },
   "data/pan-cancer-nuclei-seg-da-other/": {
-    "folderLabel": "Pan-Cancer-Nuclei-Seg",
+    "folderLabel": "Pan-Cancer-Nuclei-Seg (Data Archives)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/pan-cancer-nuclei-seg/"
   },
   "data/pca_bx_3dpathology-da-path/": {
-    "folderLabel": "PCa_Bx_3Dpathology",
+    "folderLabel": "PCa_Bx_3Dpathology (3D Pathology)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/pca_bx_3dpathology/"
   },
   "data/pedi-cranial-ct-healthy-da-rad/": {
-    "folderLabel": "Pedi-Cranial-CT-Healthy",
+    "folderLabel": "Pedi-Cranial-CT-Healthy (Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/pedi-cranial-ct-healthy/"
   },
   "data/post-nat-brca-da-path/": {
-    "folderLabel": "Post-NAT-BRCA",
+    "folderLabel": "Post-NAT-BRCA (Pathology Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/post-nat-brca/"
   },
   "data/pretreat-metstobrain-masks-da-rad/": {
-    "folderLabel": "Pretreat-MetsToBrain-Masks",
+    "folderLabel": "Pretreat-MetsToBrain-Masks (MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/pretreat-metstobrain-masks/"
   },
   "data/prostate-fused-mri-pathology-da-path/": {
-    "folderLabel": "Prostate Fused-MRI-Pathology",
+    "folderLabel": "Prostate Fused-MRI-Pathology (Slides and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/prostate-fused-mri-pathology/"
   },
   "data/prostate-mri-da-path/": {
-    "folderLabel": "PROSTATE-MRI",
+    "folderLabel": "PROSTATE-MRI (Pathology JPEGs)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/prostate-mri/"
   },
   "data/prostate-mri-us-biopsy-da-other-2/": {
-    "folderLabel": "Prostate-MRI-US-Biopsy (STL Surfaces)",
+    "folderLabel": "Prostate-MRI-US-Biopsy (STL Surfaces (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/prostate-mri-us-biopsy/"
   },
   "data/prostate-mri-us-biopsy-da-other-3/": {
-    "folderLabel": "Prostate-MRI-US-Biopsy (3D Slicer Overlays)",
+    "folderLabel": "Prostate-MRI-US-Biopsy (3D Slicer Overlays (ZIP))",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/prostate-mri-us-biopsy/"
   },
   "data/ptrc-hgsoc-da-path/": {
-    "folderLabel": "PTRC-HGSOC",
+    "folderLabel": "PTRC-HGSOC (High-Grade Serous Ovarian Cancer Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/ptrc-hgsoc/"
   },
   "data/remind-da-other/": {
-    "folderLabel": "ReMIND",
+    "folderLabel": "ReMIND (Supporting Data and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/remind/"
   },
   "data/rhuh-gbm-da-other/": {
-    "folderLabel": "RHUH-GBM",
+    "folderLabel": "RHUH-GBM (MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/rhuh-gbm/"
   },
   "data/rsna-asnr-miccai-brats-2021-da-rad/": {
-    "folderLabel": "RSNA-ASNR-MICCAI-BraTS-2021",
+    "folderLabel": "RSNA-ASNR-MICCAI-BraTS-2021 (Challenge Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/analysis-result/rsna-asnr-miccai-brats-2021/"
   },
   "data/sln-breast-da-path/": {
-    "folderLabel": "SLN-Breast",
+    "folderLabel": "SLN-Breast (Sentinel Lymph Node Slides)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/sln-breast/"
   },
   "data/sn-am-da-path/": {
-    "folderLabel": "SN-AM",
+    "folderLabel": "SN-AM (Blood Cancer Microscopy and Masks)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/sn-am/"
   },
   "data/spinal-multiple-myeloma-seg-da-rad2/": {
-    "folderLabel": "Spinal-Multiple-Myeloma-SEG",
+    "folderLabel": "Spinal-Multiple-Myeloma-SEG (Spine and Lesion Masks)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/spinal-multiple-myeloma-seg/"
   },
   "data/ucsd-vs-longitudinal-da-rad/": {
-    "folderLabel": "UCSD-VS-Longitudinal",
+    "folderLabel": "UCSD-VS-Longitudinal (Longitudinal MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/ucsd-vs-longitudinal/"
   },
   "data/ucsf-pdgm-da-rad/": {
-    "folderLabel": "UCSF-PDGM",
+    "folderLabel": "UCSF-PDGM (MRI and Annotations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/ucsf-pdgm/"
   },
   "data/upenn-gbm-da-rad-1/": {
@@ -410,19 +410,19 @@
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/upenn-gbm/"
   },
   "data/utsw-glioma-da-rad/": {
-    "folderLabel": "UTSW-Glioma",
+    "folderLabel": "UTSW-Glioma (MRI)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/utsw-glioma/"
   },
   "data/vestibular-schwannoma-da-rad/": {
-    "folderLabel": "Vestibular-Schwannoma-MC-RC2",
+    "folderLabel": "Vestibular-Schwannoma-MC-RC2 (MRI and Segmentations)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/vestibular-schwannoma-mc-rc2/"
   },
   "data/yale-brain-mets-longitudinal-da-rad/": {
-    "folderLabel": "Yale-Brain-Mets-Longitudinal",
+    "folderLabel": "Yale-Brain-Mets-Longitudinal (Longitudinal MRI)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/yale-brain-mets-longitudinal/"
   },
   "data/tp53-precursor-lesions-da-path/": {
-    "folderLabel": "TP53-Precursor-Lesions",
+    "folderLabel": "TP53-Precursor-Lesions (Pathology Images)",
     "datasetUrl": "https://www.cancerimagingarchive.net/collection/tp53-precursor-lesions/"
   }
 }
